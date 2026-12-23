@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.DS_Store
+.vercel/
+/veri/
+/ara/
+/goruntuler/
+/site/varlik/k2/

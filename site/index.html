@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Türkiye orman yangını riski, 3D harita</title>
+<meta name="description" content="Uydu görüntüsü üzerinde Türkiye'nin göreli orman yangını riski, 81 ilin ve ilçelerinin skoru, 2021-2026 yangın noktaları.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Türkiye orman yangını riski, 3D harita">
+<meta property="og:description" content="Uydu görüntüsü üzerinde Türkiye'nin göreli orman yangını riski, 81 ilin ve ilçelerinin skoru, 2021-2026 yangın noktaları.">
+<meta property="og:image" content="https://yangin.ofd.works/img/yangin.jpg">
+<meta property="og:url" content="https://yangin.ofd.works">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="varlik/stil.css">
+<link rel="modulepreload" href="varlik/three/three.module.js">
+<link rel="modulepreload" href="varlik/three/three.core.js">
+<link rel="modulepreload" href="varlik/golge.js">
+<link rel="modulepreload" href="varlik/hava.js">
+<link rel="modulepreload" href="varlik/yangin.js">
+</head>
+<body>
+<main id="sahne">
+  <canvas id="tuval" tabindex="0" aria-label="Türkiye'nin 3D orman yangını riski haritası. Ok tuşları kaydırır, artı ve eksi yakınlaştırır, sıfır başa döner, Esc bir üst bölgeye çıkar. İl ve ilçe seçmek için arama alanını kullan."></canvas>
+  <div id="karart"></div>
+  <div id="etiketler" aria-hidden="true"></div>
+  <i id="cetvel" aria-hidden="true"></i>
+  <a id="imza" href="https://ofd.works" aria-label="ofd.works, sitenin sahibi"><img src="img/omer.jpg" width="28" height="28" alt="">ofd.works</a>
+  <h1 id="baslik">Türkiye orman yangını riski</h1>
+  <p id="yukle" role="status">Harita yükleniyor</p>
+  <div id="ust">
+    <nav id="yol" aria-label="Seçili bölge"></nav>
+    <div id="ara">
+      <input id="il-ara" type="search" placeholder="İl veya ilçe ara" aria-label="İl veya ilçe ara" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="liste" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <ul id="liste" role="listbox" tabindex="-1" aria-label="İller ve ilçeler" hidden></ul>
+    </div>
+  </div>
+  <section id="bilgi" aria-label="Bölge bilgisi" hidden></section>
+  <section id="yontem" aria-label="Yöntem ve kaynaklar" tabindex="-1" hidden>
+    <h2>Yöntem</h2>
+    <div id="ymetin"></div>
+    <button class="metin" id="ykapat">Haritaya dön</button>
+  </section>
+  <div id="alt">
+    <div id="skala"><span class="uc"><span>Düşük risk</span><span>Yüksek risk</span></span><i id="serit"></i></div>
+    <p id="uyari">Göreli skor, resmî tahmin değildir</p>
+    <p id="temsil" hidden></p>
+    <p id="islem"><button class="metin" id="katman" aria-pressed="false">Yalnız uyduyu göster</button><button class="metin" id="yontemac" aria-expanded="false" aria-controls="yontem">Yöntem ve kaynaklar</button></p>
+  </div>
+  <div id="zum" role="group" aria-label="Yakınlık">
+    <button id="ev" hidden>Başa dön</button>
+    <button id="arti" aria-label="Yakınlaştır"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button>
+    <button id="eksi" aria-label="Uzaklaştır"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14"/></svg></button>
+  </div>
+  <p id="ipucu" hidden></p>
+  <div id="sag">
+    <div id="oynat" role="group" aria-label="Yangın zamanı" hidden></div>
+    <p id="say"><span id="saymetin" role="status"></span><button class="metin" id="gizle" hidden>Gizle</button></p>
+    <div id="yillar" role="group" aria-label="Yangın noktalarını göster, yıla göre"></div>
+  </div>
+  <p id="duyur" role="status"></p>
+  <p id="altyazi" aria-live="off"></p>
+</main>
+<noscript>Harita için JavaScript gerekir.</noscript>
+<script type="module">
+const de = m => { document.getElementById('yukle').textContent = m; document.body.classList.add('hata'); };
+const gl = location.hash.includes('webglyok') ? null : document.createElement('canvas').getContext('webgl2');
+if (!gl) de('Harita bu tarayıcıda açılamıyor, çünkü 3D çizim (WebGL 2) kapalı ya da desteklenmiyor. Tarayıcını güncelle, ayarlardan donanım hızlandırmayı aç ya da sayfayı başka bir tarayıcıda dene.');
+else { gl.getExtension('WEBGL_lose_context')?.loseContext(); import('./varlik/harita.js').catch(e => { console.error(e); de('Harita yüklenemedi. Bağlantını denetleyip sayfayı yenile.'); }); }
+</script>
+</body>
+</html>
