@@ -411,7 +411,7 @@ function temsilYaz() {                                             // yakında �
   const m = kesik ? 'Bağlantı kesildi, ayrıntı gelince görünür' : kisa ? (a || y ? (y ? (ag ? 'Ağaç ve yanık temsilî' : 'Yanık alan temsilî') : ag ? 'Ağaç ve zemin temsilî' : 'Zemin dokusu temsilî') : '') : ag && y ? 'Ağaçlar ve yanık alan temsilîdir, bugünü göstermez' : y ? 'Yanık alan temsilîdir, bugünü göstermez' : bina ? (ag ? 'Ağaçlar ve zemin temsilîdir, binalar çizilmez' : a ? 'Zemin dokusu temsilîdir, binalar çizilmez' : 'Binalar ayrıca çizilmez') : ag ? 'Ağaçlar ve zemin dokusu temsilîdir' : a ? 'Zemin dokusu temsilîdir' : ''; if (e.textContent !== m) { e.textContent = m; e.hidden = !m; }
   // skor rengi solunca renk şeridi de solar; en yakında çubuğun yerine bakılan ilçenin skoru yazar
   const yk = riskGor() && K.d < 9 && !sec.ilce ? merkezIlce() : null, so = riskGor() ? (.35 + .65 * U.uRiskY.value).toFixed(2) : ''; if (temsilYaz.so !== so) $('serit').style.opacity = temsilYaz.so = so;
-  const u_ = yk ? `${yk.tam}, ${yk.skor === null ? 'skoru yok' : `göreli skor ${sayi(yk.skor, 1)}`}` : UYARI; if (temsilYaz.u !== u_) { $('uyari').textContent = temsilYaz.u = u_; $('skala').hidden = !!yk; }
+  const u_ = yk ? `${yk.tam}, ${yk.skor === null ? 'skoru yok' : `göreli skor ${sayi(yk.skor)}`}` : UYARI; if (temsilYaz.u !== u_) { $('uyari').textContent = temsilYaz.u = u_; $('skala').hidden = !!yk; }
   const o = $('oynat'), yer = sinemada ? sahneEl : duzen() === 'dikey' && sec.il ? $('alt') : $('sag'); if (o.parentNode !== yer) yer.prepend(o); const oy = o.offsetHeight; if (temsilYaz.oy !== oy) sahneEl.style.setProperty('--oy', (temsilYaz.oy = oy) + 'px');          // dar ekranda bölge seçiliyken tarih ve düğme skalanın üstünde durur
 }
 let etSira = null; const uzeri = { il: null, ilce: null };
@@ -442,9 +442,9 @@ const HEDEF = { risk: 1, gece: 0, sec: 0, ilce: 0, uz: 0, yil: [0, 0, 0, 0, 0, 0
   $('serit').style.background = `linear-gradient(90deg,${[...Array(21)].map((_, i) => `rgb(${f(i / 20)})`).join(',')})`;
 }
 let riskIst = false; const riskGor = () => riskAcik && !(acik.size && sec.il && !riskIst);      // bölgede yangın zamanı izlenirken risk rengi kalkar: yanan yerin değişimi ancak doğal renkte görünür. Kullanıcı isterse geri açar
-function riskYaz() { const a = riskGor(); HEDEF.risk = a ? 1 : 0; document.body.classList.toggle('uydu', !a); $('katman').setAttribute('aria-pressed', !a); $('katman').textContent = a ? 'Yalnız uyduyu göster' : 'Risk renklerini göster'; kirli = 3; }
+function riskYaz() { const a = riskGor(); HEDEF.risk = a ? 1 : 0; document.body.classList.toggle('uydu', !a); for (const b of $('katman').children) b.setAttribute('aria-pressed', (b.dataset.k === 'risk') === a); kirli = 3; }
 function riskAyar(a) { riskAcik = a; riskIst = a && acik.size > 0; riskYaz(); }
-$('katman').onclick = () => { riskAyar(!riskGor()); adresYaz(false); };
+$('katman').onclick = e => { const b = e.target.closest('button'); if (!b) return; riskAyar(b.dataset.k === 'risk'); adresYaz(false); };
 
 $('yillar').innerHTML = [...YILLAR.map((y, i) => `<button data-y="${i}" aria-pressed="false">${y}</button>`), '<button data-y="tum" aria-pressed="false">Tümü</button>'].join('');      // tek seçim: bir yıl ya da altısı birikerek
 const yilAdi = l => l.length === YILLAR.length ? '2021-2026' : l.map(i => YILLAR[i]).join(', ').replace(/, (\d+)$/, ' ve $1');
@@ -513,14 +513,18 @@ function alanKur(konum, sigdirma = true) {
   });
 }
 
-const BIL = ['Geçmiş yangın', 'Orman örtüsü', 'Yaz iklimi', 'Eğim'];
+const BIL = ['Geçmiş yangın', 'Orman ve çalı', 'Yaz iklimi', 'Eğim'], BAG = ['gecmis', 'ortu', 'iklim', 'egim'];
+function nedenYaz(p) {                                            // bileşenin buradaki düzeyi (0-100) ve skordaki ağırlığı; altta en büyük pay
+  if (!p.bilesen) return ''; const k = p.katki.indexOf(Math.max(...p.katki)), a = V.dog.agirlik;
+  return `<h3>Neden bu skor</h3><dl>${BIL.map((b, i) => `<div><dt>${b}<small>ağırlık %${Math.round(a[BAG[i]] * 100)}</small></dt><dd>${p.bilesen[i]}</dd><i style="--v:${p.bilesen[i] / 100}"></i></div>`).join('')}</dl><p class="not">${p.katki[k] ? `En büyük pay: ${BIL[k].toLocaleLowerCase('tr')}, %${p.katki[k]}.` : 'Yanıcı örtü olmadığı için skor sıfır.'}</p>`;
+}
 function bilgiYaz() {
   const { il, ilce } = sec, p = ilce || il; if (!p) return; const enk = Math.max(...p.nokta, 1), t = p.nokta.reduce((a, b) => a + b), say = ILCE.reduce((a, c) => a + (c.skor !== null), 0);
   const sira = !ilce ? `81 il içinde ${p.sira}. sırada` : p.skor === null ? '' : `${il.ad} içinde ${p.sira}., Türkiye'de ${say} ilçe içinde ${p.trSira}. sırada`;
-  $('bilgi').innerHTML = `<div id="bas"><h2 style="--uz:${Math.max(...(p.tam || p.ad).split(/[\s-]+/).map(k => k.length))}">${p.tam || p.ad}</h2><p class="skor">${p.skor === null ? '<b class="yok">Skor yok</b>' : `<b>${sayi(p.skor, 1)}</b>`}<span>${p.skor === null ? `${il.ad} ilçesi` : `100 üzerinden göreli skor,<br>${sira}`}</span></p><button id="ac" aria-expanded="false" aria-controls="ic">Ayrıntı</button></div>
+  $('bilgi').innerHTML = `<div id="bas"><h2 style="--uz:${Math.max(...(p.tam || p.ad).split(/[\s-]+/).map(k => k.length))}">${p.tam || p.ad}</h2><p class="skor">${p.skor === null ? '<b class="yok">Skor yok</b>' : `<b>${sayi(p.skor)}</b>`}<span>${p.skor === null ? `${il.ad} ilçesi` : `100 üzerinden göreli skor,<br>${sira}`}</span></p><button id="ac" aria-expanded="false" aria-controls="ic">Ayrıntı</button></div>
   <div id="ic">${p.skor === null ? `<p class="not">Bu ilçe skor hesabı için çok küçük. İçine ${p.hucre} skor hücresi düşüyor, güvenilir bir ortalama için en az 20 gerekir.</p>` : `<p class="sira">100 üzerinden göreli skor. ${sira[0].toLocaleUpperCase('tr') + sira.slice(1)}.</p>`}
-  ${ilce ? '' : il.ilceler.length ? `<h3>En riskli ilçeler</h3><ol>${il.ilceler.filter(c => c.skor !== null).slice(0, 5).map(c => `<li><button data-ilce="${c.no}"><span>${c.ad}</span><span>${sayi(c.skor, 1)}</span></button></li>`).join('')}</ol>` : ''}
-  ${ilce ? (p.orman === null ? '' : `<dl><div><dt>Orman ve çalı örtüsü</dt><dd>%${p.orman}</dd><i style="--v:${p.orman / 100}"></i></div></dl>`) : `<h3>Skorun bileşenleri</h3><dl>${BIL.map((b, k) => `<div><dt>${b}</dt><dd>${p.bilesen[k]}</dd><i style="--v:${p.bilesen[k] / 100}"></i></div>`).join('')}</dl>`}
+  ${ilce ? '' : il.ilceler.length ? `<h3>En riskli ilçeler</h3><ol>${il.ilceler.filter(c => c.skor !== null).slice(0, 5).map(c => `<li><button data-ilce="${c.no}"><span>${c.ad}</span><span>${sayi(c.skor)}</span></button></li>`).join('')}</ol>` : ''}
+  ${nedenYaz(p)}
   <h3>${t ? `Uydunun gördüğü ${sayi(t)} orman yangını noktası` : '2021-2026 arasında orman yangını noktası yok. Tarla ve anız yangınları sayılmaz.'}</h3>
   <div class="sutun">${p.nokta.map((n, i) => `<button data-y="${i}" aria-pressed="${yilSecili(String(i))}" aria-label="${YILLAR[i]}: ${sayi(n)} nokta, haritada göster"><span>${sayi(n)}</span><i style="height:${n ? Math.max(1, n / enk * 40) : 0}px"></i><em>${YILLAR[i]}</em></button>`).join('')}</div>
   <p class="not yn">${ynYazi()}</p>${p.nokta[5] ? '<p class="not">2026 sayısı 22 Aralık\'a kadardır.</p>' : ''}</div>`;
@@ -535,7 +539,7 @@ $('yol').onclick = e => { const b = e.target.closest('button'); if (!b) return; 
 let ipucuBit = () => {};
 function bolgeSec(il, ilce = null, o = {}) {                       // tek seçim kapısı: harita, arama, yol, liste, adres hep buradan geçer
   const onceki_ = sec.il; sec.il = il; sec.ilce = ilce; uzeriAyar(null); serbest = o.git === false; HEDEF.sec = il ? 1 : 0; HEDEF.ilce = ilce ? 1 : 0; $('bilgi').hidden = !il; document.body.classList.toggle('secili', !!il); if (il) ipucuBit(); etSira = null; kirli = 3; yolYaz();
-  if (il) { maskele(); if (!ilce && onceki_ !== il) U.uSecB.value = 0; bilgiYaz(); listeKapat(); yontem(false); const p = ilce || il; $('duyur').textContent = `${p.tam || p.ad} seçildi, ${p.skor === null ? 'skoru yok' : 'göreli skor ' + sayi(p.skor, 1)}`; } else $('duyur').textContent = 'Türkiye geneli';
+  if (il) { maskele(); if (!ilce && onceki_ !== il) U.uSecB.value = 0; bilgiYaz(); listeKapat(); yontem(false); const p = ilce || il; $('duyur').textContent = `${p.tam || p.ad} seçildi, ${p.skor === null ? 'skoru yok' : 'göreli skor ' + sayi(p.skor)}`; } else $('duyur').textContent = 'Türkiye geneli';
   yilYaz(); alanKur(alan.konum === 'tam' ? 'yarim' : alan.konum, false); if (o.yaz !== false) adresYaz(true, o.git === false); if (o.git !== false) uc(il ? bolgeBakis() : ev(), o.ms);
 }
 const yukari = () => { if (sec.ilce) bolgeSec(sec.il); else if (sec.il) bolgeSec(null); };
@@ -553,7 +557,7 @@ function listele() {
     return [a === q ? 0 : a.startsWith(q) ? 1 : a.includes(' ' + q) || t === q ? 2 : a.includes(q) ? 3 : 4, p.il ? 1 : 0, p.il ? p.trSira || 999 : p.sira, p];
   }).filter(Boolean).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).slice(0, 40).map(a => a[3]);
   imlec = kis(imlec, 0, Math.max(bulunan.length - 1, 0));
-  liste.innerHTML = bulunan.length ? bulunan.map((p, i) => `<li role="option" id="s${i}" aria-selected="${i === imlec}"><span>${p.ad}${p.il ? `<small>${p.il.ad}</small>` : q ? '<small>il</small>' : ''}</span><span>${p.skor === null ? 'skor yok' : sayi(p.skor, 1)}</span></li>`).join('') : '<li class="yok">Bu adla bir il ya da ilçe yok</li>'; kutu.setAttribute('aria-activedescendant', bulunan.length ? 's' + imlec : '');
+  liste.innerHTML = bulunan.length ? bulunan.map((p, i) => `<li role="option" id="s${i}" aria-selected="${i === imlec}"><span>${p.ad}${p.il ? `<small>${p.il.ad}</small>` : q ? '<small>il</small>' : ''}</span><span>${p.skor === null ? 'skor yok' : sayi(p.skor)}</span></li>`).join('') : '<li class="yok">Bu adla bir il ya da ilçe yok</li>'; kutu.setAttribute('aria-activedescendant', bulunan.length ? 's' + imlec : '');
 }
 const listeAc = () => { yontem(false); listele(); liste.hidden = false; liste.scrollTop = 0; document.body.classList.add('arama'); kutu.setAttribute('aria-expanded', true); kirli = 3; }, listeKapat = () => { liste.hidden = true; document.body.classList.remove('arama'); kutu.setAttribute('aria-expanded', false); kirli = 3; };
 const listeSec = i => { const p = bulunan[i]; if (!p) return; kutu.value = ''; kutu.blur(); listeKapat(); p.il ? bolgeSec(p.il, p) : bolgeSec(p); };
@@ -562,7 +566,7 @@ kutu.onkeydown = e => { e.stopPropagation(); if (e.key === 'ArrowDown' || e.key 
 liste.onpointerdown = e => { if (e.pointerType === 'mouse') e.preventDefault(); }; liste.onclick = e => { const l = e.target.closest('li[id]'); if (l) listeSec(+l.id.slice(1)); };
 { const g = window.visualViewport, f = () => { sahneEl.style.setProperty('--gor', Math.round(g ? g.height : innerHeight) + 'px'); if (scrollX || scrollY) scrollTo(0, 0); }; sahneEl.addEventListener('scroll', () => { sahneEl.scrollTop = sahneEl.scrollLeft = 0; }); g?.addEventListener('resize', f); g?.addEventListener('scroll', f); f(); }   // klavye açılınca liste kalan yüksekliğe sığar
 
-function yontem(a) { $('yontem').hidden = !a; document.body.classList.toggle('yontemde', a); $('yontemac').setAttribute('aria-expanded', a); $('yontemac').textContent = a ? 'Haritaya dön' : 'Yöntem ve kaynaklar'; }
+function yontem(a) { $('yontem').hidden = !a; document.body.classList.toggle('yontemde', a); $('yontemac').setAttribute('aria-expanded', a); $('yontemac').textContent = a ? 'Haritaya dön' : 'Yöntem'; }
 $('yontemac').onclick = () => { yontem($('yontem').hidden); if (!$('yontem').hidden) { $('yontem').scrollTop = 0; $('yontem').focus({ preventScroll: true }); } }; $('ykapat').onclick = () => { yontem(false); $('yontemac').focus({ preventScroll: true }); };
 $('arti').onclick = () => { serbest = true; yaklas(.6); }; $('eksi').onclick = () => { serbest = true; yaklas(1.65); }; const basaDon = () => { serbest = false; sec.il ? bolgeSec(null) : uc(ev()); }; $('ev').onclick = () => { basaDon(); $('arti').focus({ preventScroll: true }); };
 function evDugmesi() { const e = ev(), s = sinemada || (!serbest && !sec.il) || (Math.abs(Math.log(K.d / e.d)) < .1 && Math.hypot(K.x - e.x, K.z - e.z) < e.d * .06 && Math.abs(acifark(K.az, e.az)) < 8); if ($('ev').hidden !== s) $('ev').hidden = s; }
@@ -575,15 +579,18 @@ function evDugmesi() { const e = ev(), s = sinemada || (!serbest && !sec.il) || 
 }
 {
   const g = V.dog, y = v => '%' + Math.round(v * 100), t = g.n20, s = t.sinama['2025'], q = t.sinama['2026'];
-  $('ymetin').innerHTML = `<p>Harita, orman yangını riskinin nerede daha yüksek olduğunu göreli olarak gösterir. Skor 0 ile 100 arasındadır; yangın çıkma olasılığı ya da resmî bir tahmin değildir.</p>
-  <h3>Skor nasıl kuruldu</h3><p>Dört bileşen toplanır: geçmiş yangın yoğunluğu ${y(g.agirlik.gecmis)}, yaz sıcaklığı ve kuraklığı ${y(g.agirlik.iklim)}, orman ve çalı örtüsü ${y(g.agirlik.ortu)}, eğim ${y(g.agirlik.egim)}. Yanıcı örtü yoksa skor sıfıra iner. Skordaki geçmiş yangın bileşeni, Suomi NPP uydusunun 2021-2024 kayıtlarından gelir.</p>
+  $('ymetin').innerHTML = `<p>Bu proje bir yapay zekâ modelini denemek için başladı. Açık uydu verisini 3D haritada gösterir. Ben yangın uzmanı değilim. Skor basit ve görelidir; erken uyarı ya da saha kararı için kullanılamaz. Yangın görürsen 112'yi ara.</p>
+  <p>Kod ve veri açık: <a href="https://github.com/omerfarukdemiral/turkiye-yangin-haritasi" target="_blank" rel="noopener">GitHub</a>. İlçeler düz liste olarak da var: <a href="liste.html">ilçe listesi</a>. Yanlış gördüğün yeri <a href="https://github.com/omerfarukdemiral/turkiye-yangin-haritasi/issues" target="_blank" rel="noopener">GitHub'da yazabilirsin</a>.</p>
+  <h3>Skor nasıl kuruldu</h3><p>Dört bileşen toplanır: geçmiş yangın yoğunluğu ${y(g.agirlik.gecmis)}, yaz sıcaklığı ve kuraklığı ${y(g.agirlik.iklim)}, orman ve çalı örtüsü ${y(g.agirlik.ortu)}, eğim ${y(g.agirlik.egim)}. Yanıcı örtü yoksa skor sıfıra iner. Bölge panelindeki sayılar her bileşenin oradaki düzeyidir, 0 ile 100 arasında. Skordaki geçmiş yangın bileşeni, Suomi NPP uydusunun 2021-2024 kayıtlarından gelir.</p>
   <h3>Yangın noktaları</h3><p>Haritadaki noktaların tamamı tek uydudandır (NOAA-20), bu yüzden yılların sayısı birbiriyle kıyaslanabilir. ${sayi(t.ham)} ısı kaydından sanayi, tarla ve düşük güvenli kayıtlar ayıklandı, ${sayi(t.nokta)} orman yangını noktası kaldı. Son gün 22 Aralık 2026; bu yılın Ekim sonrası kayıtları ön veridir.</p>
   <h3>İl ve ilçe skoru</h3><p>İkisi de aynı ölçülür: sınırın içine düşen skor hücrelerinin alan ağırlıklı ortalaması. Bir hücre yaklaşık 1,4 x 1,8 kilometredir. İçine 20'den az hücre düşen ilçelere, çoğu İstanbul'da, skor ve sıra verilmez.</p>
   <h3>Ne kadar tutuyor</h3><p>Skor 2021-2024 verisiyle kuruldu, sonraki iki yılın yangınlarıyla sınandı. Türkiye'nin en riskli %10'luk alanı 2025 noktalarının ${y(s.turkiye.pay10 / 100)}, 2026 noktalarının ${y(q.turkiye.pay10 / 100)} kadarını içeriyor. Bu sayı iyimserdir, çünkü ormansız yerleri elemek kolaydır. Yalnız ormanlık alanda aynı oranlar ${y(s.yanici.pay10 / 100)} ve ${y(q.yanici.pay10 / 100)}. Ormanlık alanda AUC değeri 2025'te ${sayi(s.yanici.auc, 2)}, 2026'da ${sayi(q.yanici.auc, 2)}: orman içinde ayırt etme gücü orta düzeydedir. 2026 sonucunu birkaç büyük yangın belirliyor, tek başına ölçü alınmamalı.</p>
-  <p>Altı yıl kısa bir dönemdir. Rüzgâr, anlık nem, ağaç türü ve insan etkinliği hesapta yoktur. Bir nokta bir yangın demek değildir; büyük bir yangın yüzlerce nokta bırakır.</p>
-  <h3>Görüntü</h3><p>Zemin Sentinel-2 uydu görüntüsüdür. Tek bir günün fotoğrafı değil, birleştirilmiş görüntüdür; tarihi yangınlarınkiyle aynı değildir, yangın öncesini ya da sonrasını göstermez. Kabartma gerçek yükseklik verisidir. Yaklaştıkça daha ince görüntü iner: uydu pikseli genelde yaklaşık 33 metreye, Ege, Akdeniz ve Güney Marmara'daki 25 derecelik hücrede yaklaşık 17 metreye, yükseklik noktalarının arası yaklaşık 60 metreye düşer. Yükseklik uzakta 2,4, orta yakınlıkta 1,6, en yakında 1,2 kat abartılıdır. Akşam güneşi alçaktan vurur; dağ gölgeleri gerçek araziden hesaplanır, vadilerdeki pus görsel bir tercihtir. Komşu ülkeler veri kapsamı dışında olduğu için karanlıktır.</p>
-  <h3>Yakında ne gerçek, ne temsilî</h3><p>Ormanın, açıklığın ve suyun yeri uydudan gelir. Uydu pikselinden dar dereler su olarak çizilmez. Tek tek ağaçlar gelmez: yerleri, boyları ve türleri uydudaki orman yoğunluğuna, yüksekliğe ve bölgeye göre üretilir. Yaklaşınca zeminde beliren taş, toprak ve ot dokusu da yapaydır. Uydu zeytinlik, narenciye ve fındık gibi bahçeleri ormandan güvenle ayıramaz, bunlar da orman gibi görünebilir. Binalar ve yollar ayrıca çizilmez; şehir, uydu piksellerinin renk dokusu olarak kalır. En yakında skor rengi solar, çünkü bir skor hücresi ekrandan büyüktür; orada renk çubuğunun yerine bakılan ilçenin skoru yazar.</p>
+  <p>Ormanlık alanın en riskli %10 ve %20'lik dilimlerinde, yalnız geçmiş yangınlara bakan bir harita 2025 noktalarını bu skordan biraz daha çok yakaladı. Uydu küçük ve kısa yangınların çoğunu kaçırabilir.</p>
+  <p>Altı yıl kısa bir dönemdir. Rüzgâr, yakıt nemi, ağaç türü, yollar ve insan etkinliği hesapta yoktur. Bir nokta bir yangın demek değildir; büyük bir yangın yüzlerce nokta bırakır.</p>
+  <h3>Görüntü</h3><p>Zemin Sentinel-2 uydu görüntüsüdür. Tek bir günün fotoğrafı değil, birleştirilmiş görüntüdür; tarihi yangınlarınkiyle aynı değildir, yangın öncesini ya da sonrasını göstermez. Kabartma gerçek yükseklik verisidir. Yaklaştıkça daha ince görüntü iner: uydu pikseli genelde yaklaşık 33 metreye, Ege, Akdeniz ve Güney Marmara'daki 25 derecelik hücrede yaklaşık 17 metreye, yükseklik noktalarının arası yaklaşık 30 metreye düşer. Yükseklik uzakta 2,4, orta yakınlıkta 1,6, en yakında 1,2 kat abartılıdır. Akşam güneşi alçaktan vurur; dağ gölgeleri gerçek araziden hesaplanır, vadilerdeki pus görsel bir tercihtir. Komşu ülkeler veri kapsamı dışında olduğu için karanlıktır.</p>
+  <h3>Yakında ne gerçek, ne temsilî</h3><p>Ormanın, açıklığın ve suyun yeri uydudan gelir. Uydu pikselinden dar dereler su olarak çizilmez. Tek tek ağaçlar gelmez: yerleri, boyları ve türleri uydudaki orman yoğunluğuna, yüksekliğe ve bölgeye göre üretilir. Bu yüzden ağaç türleri yakıt verisi olarak kullanılamaz. Yaklaşınca zeminde beliren taş, toprak ve ot dokusu da yapaydır. Uydu zeytinlik, narenciye ve fındık gibi bahçeleri ormandan güvenle ayıramaz, bunlar da orman gibi görünebilir. Binalar ve yollar ayrıca çizilmez; şehir, uydu piksellerinin renk dokusu olarak kalır. En yakında skor rengi solar, çünkü bir skor hücresi ekrandan büyüktür; orada renk çubuğunun yerine bakılan ilçenin skoru yazar.</p>
   <h3>Yangın sırası ve yanık alan</h3><p>Yıl seçince noktalar uydunun onları gördüğü sırayla yanar; gün ve saat Türkiye saatidir. Uydu günde birkaç kez geçtiği için bu, yangının başladığı an değildir. Yakında her nokta, uydu pikselinin içinde kalacak biçimde en çok yaklaşık 155 metre kaydırılır. Kararmış zemin, yanmış ağaç ve duman temsilîdir: seçilen yılın noktalarının çevresini gösterir, yanan alanın ölçülmüş sınırını ya da bugünkü durumu göstermez.</p>
+  <h3>İlgili çalışmalar</h3><p>Bu konuda çalışan kişilerin işleri: <a href="https://koridorlab.com" target="_blank" rel="noopener">KoridorLab</a> (yangının 12 saat içinde yayılması, Fehmi Atican), <a href="https://ormantakip.com" target="_blank" rel="noopener">Orman Takip</a> (güncel uydu tespitleri ve yanık alan), <a href="https://dergipark.org.tr/en/pub/jag/article/1695746" target="_blank" rel="noopener">Manavgat'ta yakıt yükü</a> (Çetin, 2025), <a href="https://doi.org/10.1016/j.pyro.2026.100042" target="_blank" rel="noopener">İzmir ve Manisa'da yangın kırılganlığı</a> (Çetin, Türkeş, Bozyürük, Ghosh, 2026), <a href="https://doi.org/10.5194/essd-2026-701" target="_blank" rel="noopener">OGM kayıtlarından yangın envanteri</a> (Ekberzade, 2026, ön baskı).</p>
   <h3>Kaynaklar</h3><p>NASA FIRMS, ESA WorldCover 2021 ve Sentinel-2 bileşik görüntüsü (değiştirilmiş Copernicus Sentinel verisi içerir), WorldClim, AWS Terrain Tiles, geoBoundaries. İlçe sınırları: geoBoundaries üzerinden © OpenStreetMap katkıcıları, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">ODbL</a>.</p>`;
 }
 
@@ -696,8 +703,8 @@ function sinemaMetin(t) {
     [-1, 2.3, 'Marmaris, 2021', 'Uydunun gördüğü yangın noktaları, gün gün'],
     [2.6, 6.4],
     [7.7, 11, '81 il, 973 ilçe', 'Kırmızı yerlerde göreli yangın riski daha yüksek'],
-    [11.7, 14.3, mugla.ad, `81 il içinde ${mugla.sira}. sırada, skor ${sayi(mugla.skor, 1)}`],
-    [14.7, 17, marmaris.ad, `${ilc} ilçe içinde ${marmaris.trSira}. sırada, skor ${sayi(marmaris.skor, 1)}`],
+    [11.7, 14.3, mugla.ad, `81 il içinde ${mugla.sira}. sırada, skor ${sayi(mugla.skor)}`],
+    [14.7, 17, marmaris.ad, `${ilc} ilçe içinde ${marmaris.trSira}. sırada, skor ${sayi(marmaris.skor)}`],
     [18.2, 22, 'Marmaris', 'Ağaçlar, zemin dokusu ve yanık alan temsilîdir'],
     [22.8, 25.7, '2025 ve 2026 verisiyle karşılaştırma', `Yangın noktalarının 2025'te %${Math.round(V.dog.n20.sinama['2025'].turkiye.pay10)}'ü, 2026'da %${Math.round(V.dog.n20.sinama['2026'].turkiye.pay10)}'ı en riskli %10'luk alanda`],
     [26, 31, 'yangin.ofd.works', '81 il ve 973 ilçe, 2021-2026']];

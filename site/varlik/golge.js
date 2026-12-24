@@ -4,7 +4,7 @@ import { AGAC_GOLGE, AGAC_ORTU } from './agac.js';
 // GLSL parçaları: arazi, gökyüzü (ufkun ötesi dahil), il ve ilçe sınırları. Işık ve hava hava.js'ten, yanık zemin yangin.js'ten, ağaç gölgesi agac.js'ten gelir.
 // Birim km, x doğu, z güney, y yukarı. Dünya eğriliği bakış merkezine göre parabol olarak uygulanır.
 // Skor skalası (doğrusal renk): 0, 0,35, 0,68 ve 1 noktaları. Lejant da aynı sayılardan çizilir.
-export const SKALA = [[.44, .125, .070], [.330, .0235, .0165], [.140, .0045, .0065], [.048, .0015, .0035]];
+export const SKALA = [[.44, .125, .070], [.330, .0235, .0165], [.225, .0095, .0110], [.128, .0030, .0110]];     // en koyu uç dağ gölgesinden ayırt edilsin diye siyaha inmez
 export const DOGAL = [.240, .218, .178];
 const v3 = a => `vec3(${a.map(x => x.toFixed(5)).join(',')})`;
 export const ORTAK = `
@@ -267,7 +267,7 @@ void main(){
   float r=pur(uRisk,riskYer(vG),vec2(1220.,407.));
   float doku=clamp(pow((lum(alb)+.010)/(lum(ort)+.010),mix(.95,1.25,uYakin)),.28,2.3);
   float od_=1.-.85*orD;vec3 dogal=mix(alb,vec3(lum(alb)),.18*od_);dogal=mix(dogal,${v3(DOGAL)}*doku,.30*od_);                              // orman, ağaçlara yaklaşınca kendi renginde kalır
-  vec3 riskli=mix(dogal,skala(r)*mix(1.,doku,.94),smoothstep(.025,.30,r)*mix(.94,.89,uYakin)*(1.-.6*orD*(1.-smoothstep(.10,.30,r))));
+  vec3 riskli=mix(dogal,skala(r)*mix(1.,doku,mix(.94,.45,uRiskY)),smoothstep(.025,.30,r)*mix(.94,.89,uYakin)*(1.-.6*orD*(1.-smoothstep(.10,.30,r))));
   {float l=max(lum(riskli),.003);riskli*=mix(1.,clamp(lum(alb)/l,.6,2.2),(1.-uRiskY)*.9);}             // renk solarken parlaklık uydununkine döner: karışım çamurlaşmaz
   alb=mix(alb,mix(alb,riskli,uRiskY),uRiskA*bizde);
   vec3 yn=yanikOku(vP.xz)*bizde*(1.-su);alb=yanikZemin(alb,yn,vP.xz);

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>İlçe listesi, Türkiye orman yangını riski</title>
+<meta name="description" content="Türkiye'nin 973 ilçesi: göreli orman yangını skoru, orman payı ve 2021-2026 yangın noktaları. CSV ve GeoJSON olarak indirilebilir.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="İlçe listesi, Türkiye orman yangını riski">
+<meta property="og:description" content="973 ilçenin göreli skoru, orman payı ve 2021-2026 yangın noktaları.">
+<meta property="og:image" content="https://yangin.ofd.works/img/yangin.jpg">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="varlik/liste.css">
+</head>
+<body>
+<header>
+  <a id="imza" href="https://ofd.works" aria-label="ofd.works, sitenin sahibi"><img src="img/omer.jpg" width="28" height="28" alt="">ofd.works</a>
+  <a class="metin" href="./">Haritaya dön</a>
+</header>
+<main>
+  <h1>İlçe listesi</h1>
+  <p>973 ilçenin göreli orman yangını skoru, orman payı ve uydunun 2021-2026 arasında gördüğü yangın noktaları. Skor 0 ile 100 arasındadır, resmî tahmin değildir. Yangın görürsen 112'yi ara.</p>
+  <p class="indir">İndir: <a href="veri/ilceler.csv" download>CSV</a> <a href="veri/ilceler.geojson" download>GeoJSON</a> <span>4 MB, sınırlarla</span></p>
+  <form id="suz" role="search">
+    <input id="ara" type="search" placeholder="İl veya ilçe ara" aria-label="İl veya ilçe ara" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <select id="il" aria-label="İl"><option value="">Bütün iller</option></select>
+    <p id="say" role="status">Liste yükleniyor</p>
+  </form>
+  <table>
+    <thead><tr>
+      <th scope="col" data-a="sira" aria-sort="ascending"><button>Sıra</button></th>
+      <th scope="col" data-a="ilce"><button>İlçe</button></th>
+      <th scope="col" data-a="il" class="genis"><button>İl</button></th>
+      <th scope="col" data-a="skor" class="s"><button>Skor</button></th>
+      <th scope="col" data-a="orman_cali_yuzde" class="s"><button>Orman</button></th>
+      <th scope="col" data-a="nokta_toplam" class="s"><button>Nokta</button></th>
+    </tr></thead>
+    <tbody id="govde"></tbody>
+  </table>
+  <section>
+    <h2>Sütunlar</h2>
+    <p>Sıra, skoru olan 937 ilçe içindedir. Skoru yazılmayan 36 ilçe hesap için çok küçük. Orman, ilçedeki orman ve çalı örtüsünün payıdır. Nokta, yangın sayısı değildir: büyük bir yangın yüzlerce nokta bırakır, küçük yangınların çoğu hiç görünmeyebilir. 2026 sayısı 22 Aralık'a kadardır.</p>
+    <p>CSV dosyasında skorun dört bileşeni ve yıllara göre nokta sayıları da var. İlçe sınırları geoBoundaries üzerinden © OpenStreetMap katkıcıları, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. Öteki kaynaklar ve koşulları <a href="https://github.com/omerfarukdemiral/turkiye-yangin-haritasi/blob/main/KAYNAKLAR.md">GitHub'da</a>.</p>
+  </section>
+</main>
+<noscript>Listeyi göstermek için JavaScript gerekir. Yukarıdaki CSV dosyası onsuz da iner.</noscript>
+<script type="module" src="varlik/liste.js"></script>
+</body>
+</html>

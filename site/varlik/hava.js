@@ -58,7 +58,7 @@ vec3 hvIsik(vec3 n,vec3 go,float kos,float cukur){
   return ${v3(GUNES_D)}*r*go+${v3(GOK_D)}*kos*(.55+.45*n.y)*cukur*(vec3(1.)+vec3(.30,.16,.02)*y)
     +vec3(.125,.085,.055)*(1.-n.y);}
 // Harita kuralı, fizik değil: skor rengi gölgede de okunmalı. risk: skor katmanının payı 0-1. hvIsik'e eklenir.
-vec3 hvRiskDolgu(float risk,vec3 go){return vec3(.30,.140,.125)*risk*(1.-go);}
+vec3 hvRiskDolgu(float risk,vec3 go){return vec3(.62,.29,.26)*risk*(1.-go);}
 // Aynı nedenle vadi pusu skorlu yerde incelir. hvVadi çıktısıyla çarpılır.
 float hvRiskPus(float risk){return 1.-.45*risk;}
 `;

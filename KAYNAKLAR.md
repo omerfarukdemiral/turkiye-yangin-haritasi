@@ -8,12 +8,14 @@ Repodaki veri dosyaları aşağıdaki kaynaklardan işlenerek üretildi. Ham ver
 | [ESA WorldCover 2021 v200](https://esa-worldcover.org/) ve Sentinel-2 bileşimi | Orman örtüsü, zemin rengi, su maskesi | CC BY 4.0. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium |
 | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), z9, z11, z12 | Yükseklik, deniz derinliği | Kaynak bazında atıf: [Tilezen Joerd](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 | [geoBoundaries](https://www.geoboundaries.org/) ADM1 | İl ve ülke sınırı | geoBoundaries gbOpen, CC BY 4.0 |
-| geoBoundaries ADM2, © OpenStreetMap katkıcıları | İlçe sınırları (`ilce.json`, `ilce.bin`) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| geoBoundaries ADM2, © OpenStreetMap katkıcıları | İlçe sınırları (`ilce.json`, `ilce.bin`, `site/veri/ilceler.geojson`) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | [WorldClim 2.1](https://www.worldclim.org/) | Skorun iklim bileşeni | Ticari kullanım ve yeniden dağıtım izne bağlıdır. İklim verisi repoda yoktur, yalnız ondan hesaplanan skor vardır |
 | [three.js](https://threejs.org/) r188 | Çizim | MIT, `site/varlik/three/LICENSE` |
 | [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) | Yazı tipi | SIL Open Font License 1.1 |
 
 Zemin renginin kaynağı [ESA WorldCover S2 RGBNIR](https://registry.opendata.aws/esa-worldcover-vito-composites/) karolarıdır.
+
+`site/veri/` içindeki tabloların sınırları ODbL'dir. Skor ve `yaz_iklimi` sütunları WorldClim'den türetildi; ticari kullanımda WorldClim koşullarına bakın. Tabloyu kullanırken `yangin.ofd.works` adresini ve yukarıdaki kaynakları yazmanız yeterli.
 
 ## Ham veriyi yerleştirme
 

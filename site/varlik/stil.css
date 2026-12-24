@@ -59,7 +59,12 @@ body:not(.sinema) :is(#alt,#sag,#yol){text-shadow:0 0 3px #000,0 0 8px #000c}
 #temsil{width:max-content;max-width:min(420px,calc(100vw - 36px));font-size:13px;color:var(--iki)}
 #skala{transition:opacity .3s}
 #islem{display:flex;gap:22px;white-space:nowrap}
-#islem button{flex:none}
+#islem>*{flex:none}
+#islem{margin-top:4px;align-items:center}
+#katman{display:flex;gap:16px}
+#katman button{padding:4px 0 3px;font-size:14px;font-weight:500;color:var(--iki);border-bottom:2px solid #ffffff2e}
+#katman button:hover{color:var(--bas)}
+#katman button[aria-pressed=true]{color:var(--bas);border-color:var(--etkin)}
 .metin{padding:5px 0;font-size:14px;color:var(--iki);text-decoration:underline;text-decoration-color:#ffffff59;text-underline-offset:4px}
 .metin:hover{color:var(--bas)}
 
@@ -112,6 +117,7 @@ body:not(.gece) .et.tuz{color:#141414;font-weight:600;text-shadow:none}
 #ic dd{color:var(--bas)}
 #ic dl i{grid-column:1/3;height:1px;margin-top:3px;background:linear-gradient(90deg,var(--bas) calc(var(--v)*100%),#ffffff2e 0)}
 #ic .not{margin-top:8px;font-size:13px}
+#ic dt small{margin-left:8px;font-size:12px;color:var(--son)}
 #ic .yn{display:none}
 .sutun{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;margin-top:6px;font-size:12px}
 .sutun button{display:block;border-bottom:2px solid #ffffff2e;padding-bottom:3px}
@@ -159,8 +165,10 @@ body:not(.gece) .et.tuz{color:#141414;font-weight:600;text-shadow:none}
 
 /* dokunmatik: hedefler en az 44 px */
 .dokun #zum button{height:48px;min-width:48px}
-.dokun :is(.metin,#yol button,#ic li button,#ac){min-height:44px;min-width:44px}
+.dokun :is(.metin,#katman button,#yol button,#ic li button,#ac){min-height:44px;min-width:44px}
 .dokun #ic li button{align-items:center}
+.dokun a.metin{display:flex;align-items:center}
+.dokun #katman button{text-align:center}
 .dokun #liste li{min-height:46px}
 .dokun #sag .metin{text-align:right}
 .dokun #il-ara{height:44px}

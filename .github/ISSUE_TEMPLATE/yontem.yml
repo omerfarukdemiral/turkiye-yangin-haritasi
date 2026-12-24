@@ -1,0 +1,13 @@
+name: Yöntem eleştirisi
+description: Skorun kuruluşu, sınaması ya da anlatımı
+body:
+  - type: textarea
+    id: sorun
+    attributes: {label: Neresi yanlış ya da eksik}
+    validations: {required: true}
+  - type: textarea
+    id: oneri
+    attributes: {label: Öneriniz}
+  - type: textarea
+    id: kaynak
+    attributes: {label: Kaynak, description: Makale, veri ya da çalışma bağlantısı}
