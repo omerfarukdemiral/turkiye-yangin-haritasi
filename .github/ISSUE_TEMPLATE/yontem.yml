@@ -10,4 +10,4 @@ body:
     attributes: {label: Öneriniz}
   - type: textarea
     id: kaynak
-    attributes: {label: Kaynak, description: Makale, veri ya da çalışma bağlantısı}
+    attributes: {label: Kaynak, description: "Makale, veri ya da çalışma bağlantısı"}

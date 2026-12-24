@@ -3,11 +3,11 @@ description: Sayfa açılmıyor, yanlış çiziyor ya da bozuk görünüyor
 body:
   - type: textarea
     id: ne
-    attributes: {label: Ne oldu, description: Ne yaptınız, ne gördünüz. Ekran görüntüsü ekleyebilirsiniz.}
+    attributes: {label: Ne oldu, description: "Ne yaptınız, ne gördünüz. Ekran görüntüsü ekleyebilirsiniz."}
     validations: {required: true}
   - type: input
     id: adres
-    attributes: {label: Adres, description: Tarayıcıdaki tam adres. Bakılan yeri içerir.}
+    attributes: {label: Adres, description: "Tarayıcıdaki tam adres. Bakılan yeri içerir."}
   - type: input
     id: cihaz
     attributes: {label: Cihaz ve tarayıcı, placeholder: "iPhone 15, Safari"}

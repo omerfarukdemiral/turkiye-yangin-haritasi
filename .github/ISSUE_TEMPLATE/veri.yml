@@ -3,7 +3,7 @@ description: Yanlış ad, sınır, orman örtüsü ya da yangın noktası
 body:
   - type: input
     id: yer
-    attributes: {label: Yer, description: İl ve ilçe ya da haritadaki adres}
+    attributes: {label: Yer, description: "İl ve ilçe ya da haritadaki adres"}
     validations: {required: true}
   - type: textarea
     id: yanlis
@@ -11,4 +11,4 @@ body:
     validations: {required: true}
   - type: textarea
     id: kaynak
-    attributes: {label: Kaynak, description: Varsa bağlantı ya da nereden bildiğiniz}
+    attributes: {label: Kaynak, description: "Varsa bağlantı ya da nereden bildiğiniz"}
