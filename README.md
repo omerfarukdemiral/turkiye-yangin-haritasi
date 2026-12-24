@@ -29,7 +29,7 @@ python3 -m http.server 8000 -d site
 
 Tarayıcıda `http://localhost:8000` adresini aç.
 
-Repo yaklaşık 45 MB'tır ve ülke, il ve ilçe görünümüne yeter. Yakın bakıştaki ince arazi, keskin görüntü ve ağaçlar (882 MB) ile yakındaki yol çizgileri (103 MB) ayrıca iner:
+Repo yaklaşık 51 MB'tır ve ülke, il ve ilçe görünümüne yeter. Yakın bakıştaki ince arazi, keskin görüntü ve ağaçlar (882 MB) ile yakındaki yol çizgileri (103 MB) ayrıca iner:
 
 ```
 araclar/karo_indir.sh      # ikisi de
