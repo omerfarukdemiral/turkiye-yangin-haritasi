@@ -3,6 +3,7 @@ import * as G from './golge.js';
 import * as HV from './hava.js';
 import { yanginKur } from './yangin.js';
 import { agacKur } from './agac.js';
+import { yolKur, YOL_AGAC, UZAK_RENK } from './yol.js';
 import { turkiyeTuru, turTablosu, TUR } from './bitki.js';
 
 const $ = i => document.getElementById(i), kis = (v, a, b) => Math.max(a, Math.min(b, v)), kar = (a, b, t) => a + (b - a) * t;
@@ -82,6 +83,8 @@ const U = {
 };
 { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   const m = new T.Mesh(g, new T.ShaderMaterial({ uniforms: U, vertexShader: G.GOK_V, fragmentShader: G.GOK_F, depthTest: false, depthWrite: false })); m.frustumCulled = false; m.renderOrder = -5; sahne.add(m); }
+
+const YL = yolKur({ R, U, KX, KZ, getir, gorsel, ac, telefon: dokunmatik, degisti: () => { kirli = 3; } }); Object.assign(U, YL.un); let yolOzet = null;      // yollar: yalnız gösterim, skora girmez
 
 /* ------------------------------------------------------------------ arazi hücreleri */
 const IZGARA = {};
@@ -264,7 +267,7 @@ async function ormanYap(dilim) {
     zemin, ot: (x, z) => { const [a, b, i] = maskeOku(g(x), h(z)); return Math.max(b, a) * (1 - i); }, nem: (x, z) => { const la = LAT(z), lo = LON(x); return yum(40.2, 40.8, la) * yum(29, 31, lo) * (1 - yum(42, 42.6, lo)) + .2 * yum(40.5, 41.2, la); },
     isik: (x, z) => { const gx = g(x), gy = h(z), t = t4(gx, gy); if (!t?.uf) return 1; const p = (gx * 4 - t.X) * YI + 2, q = (gy * 4 - t.Y) * YI + 2, i = p | 0, j = q | 0, f = p - i, e = q - j, k = j * YN + i, v = kar(kar(t.uf[k], t.uf[k + 1], f), kar(t.uf[k + YN], t.uf[k + YN + 1], f), e) / 255; return yum(-.03, .03, HV.TAN - v * v * .7); },
     renk: (x, z) => { const gx = g(x), gy = h(z), t = t4(gx, gy), o = orman?.uniforms.uAgOrtRenk.value; if (!t?.ton || !o) return [1, 1, 1]; const i = kis(((gx * 4 - t.X) * 750 + 9) / 8 | 0, 0, 95), j = kis(((gy * 4 - t.Y) * 750 + 9) / 8 | 0, 0, 95), k = (j * 96 + i) * 4, c = [0, 1, 2].map(q => ((t.ton[k + q] / 255 + .055) / 1.055) ** 2.4), L = c[0] * .25 + c[1] * .65 + c[2] * .1, L0 = o.x * .25 + o.y * .65 + o.z * .1, p = kis((L / L0) ** .35, .75, 1.3); return [0, 1, 2].map(q => p * kis((c[q] / L / (o.getComponent(q) / L0)) ** .35, .85, q === 2 ? 1.05 : 1.2)); },
-    yanikGLSL: 'uniform sampler2D uYanik;uniform vec4 uYanikK;uniform float uYanikA;float agacYanik(vec2 p){vec2 q=(p-uYanikK.xy)/uYanikK.zw,e=min(q,1.-q);return smoothstep(.10,.62,textureLod(uYanik,q,0.).r*uYanikA*smoothstep(0.,.05,min(e.x,e.y)));}',
+    yolGLSL: YOL_AGAC, yanikGLSL: 'uniform sampler2D uYanik;uniform vec4 uYanikK;uniform float uYanikA;float agacYanik(vec2 p){vec2 q=(p-uYanikK.xy)/uYanikK.zw,e=min(q,1.-q);return smoothstep(.10,.62,textureLod(uYanik,q,0.).r*uYanikA*smoothstep(0.,.05,min(e.x,e.y)));}',
   });
   orman = o_;
   if (dur) { const c = HUCRE.find(c => c.var), n = { ...SAYAC }; for (const t of ['ince', 'orman']) { while (HAVUZ[t].length < 1) { const q = yama(t, c, 0, 0, .25, 6); q.uDort.value.set(0, 0, 1); HAVUZ[t].at(-1).visible = false; } } Object.assign(SAYAC, n); await R.compileAsync(sahne, kamera); }      // yakın arazinin gölgelendiricileri de önceden derlenir
@@ -411,9 +414,11 @@ function temsilYaz() {                                             // yakında �
   const m = kesik ? 'Bağlantı kesildi, ayrıntı gelince görünür' : kisa ? (a || y ? (y ? (ag ? 'Ağaç ve yanık temsilî' : 'Yanık alan temsilî') : ag ? 'Ağaç ve zemin temsilî' : 'Zemin dokusu temsilî') : '') : ag && y ? 'Ağaçlar ve yanık alan temsilîdir, bugünü göstermez' : y ? 'Yanık alan temsilîdir, bugünü göstermez' : bina ? (ag ? 'Ağaçlar ve zemin temsilîdir, binalar çizilmez' : a ? 'Zemin dokusu temsilîdir, binalar çizilmez' : 'Binalar ayrıca çizilmez') : ag ? 'Ağaçlar ve zemin dokusu temsilîdir' : a ? 'Zemin dokusu temsilîdir' : ''; if (e.textContent !== m) { e.textContent = m; e.hidden = !m; }
   // skor rengi solunca renk şeridi de solar; en yakında çubuğun yerine bakılan ilçenin skoru yazar
   const yk = riskGor() && K.d < 9 && !sec.ilce ? merkezIlce() : null, so = riskGor() ? (.35 + .65 * U.uRiskY.value).toFixed(2) : ''; if (temsilYaz.so !== so) $('serit').style.opacity = temsilYaz.so = so;
-  const u_ = yk ? `${yk.tam}, ${yk.skor === null ? 'skoru yok' : `göreli skor ${sayi(yk.skor)}`}` : UYARI; if (temsilYaz.u !== u_) { $('uyari').textContent = temsilYaz.u = u_; $('skala').hidden = !!yk; }
+  const u_ = yk ? `${yk.tam}, ${yk.skor === null ? 'skoru yok' : `göreli skor ${sayi(yk.skor)}`}` : yolAcik ? YOLK : UYARI; if (yolAcik) yolOlc(); if (temsilYaz.u !== u_) { $('uyari').innerHTML = temsilYaz.u = u_; $('skala').hidden = !!yk; }
   const o = $('oynat'), yer = sinemada ? sahneEl : duzen() === 'dikey' && sec.il ? $('alt') : $('sag'); if (o.parentNode !== yer) yer.prepend(o); const oy = o.offsetHeight; if (temsilYaz.oy !== oy) sahneEl.style.setProperty('--oy', (temsilYaz.oy = oy) + 'px');          // dar ekranda bölge seçiliyken tarih ve düğme skalanın üstünde durur
 }
+const YOLK = [['#fff7e6', 'Yol'], ['#fad485', 'Orman yolu'], ['#75dbff', 'Uydudan']].map(([r, a]) => `<span class="yk" style="--r:${r}">${a}</span>`).join('');      // çizgi renkleri, yol.js ile aynı
+function yolOlc() { const p = yolIm || (dokunmatik && K.d < 60 ? [K.x / KX + 10, K.z / KZ + 4] : null), m = p && K.d < 400 && ilceAt(...p) ? YL.uzaklik(...p) : null; const t = !yolAcik || m === null ? '' : `${yolIm ? 'İmleç' : 'Orta'} ${yolMetre(m)}`; if (yolOlc.t !== t) $('yolm').textContent = yolOlc.t = t; }
 let etSira = null; const uzeri = { il: null, ilce: null };
 const olcEt = () => { for (const t of ETK) if (!t.w) { t.w = t.e.offsetWidth; t.h = t.e.offsetHeight; } ETK.sort((a, b) => a.onc - b.onc); etSira = null; };
 function etiketYaz() {
@@ -435,16 +440,25 @@ function etiketYaz() {
 }
 
 /* ------------------------------------------------------------------ arayüz */
-const HEDEF = { risk: 1, gece: 0, sec: 0, ilce: 0, uz: 0, yil: [0, 0, 0, 0, 0, 0] }, acik = new Set(); let riskAcik = true, serbest = false;   // serbest: kullanıcı seçimden sonra haritayı kendisi oynattı
+const HEDEF = { risk: 1, yol: 0, uzak: 0, gece: 0, sec: 0, ilce: 0, uz: 0, yil: [0, 0, 0, 0, 0, 0] }, acik = new Set(); let riskAcik = true, yolAcik = false, serbest = false;   // serbest: kullanıcı seçimden sonra haritayı kendisi oynattı
 { // skala şeridi: haritadaki kırmızının düz arazideki karşılığı, aynı ışık ve ton eşlemesiyle
   const kr = (a, b, t) => a.map((v, i) => kar(v, b[i], t)), S4 = G.SKALA, isik = HV.duzIsik();
   const f = r => { const s = r < .35 ? kr(S4[0], S4[1], yum(0, .35, r)) : r < .68 ? kr(S4[1], S4[2], (r - .35) / .33) : kr(S4[2], S4[3], (r - .68) / .32); return kr(G.DOGAL, s, yum(.025, .30, r) * .94).map((v, i) => { v *= isik[i]; v = kis(v * (2.51 * v + .03) / (v * (2.43 * v + .59) + .14), 0, 1); return Math.round(255 * (v < .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055)); }); };
   $('serit').style.background = `linear-gradient(90deg,${[...Array(21)].map((_, i) => `rgb(${f(i / 20)})`).join(',')})`;
 }
-let riskIst = false; const riskGor = () => riskAcik && !(acik.size && sec.il && !riskIst);      // bölgede yangın zamanı izlenirken risk rengi kalkar: yanan yerin değişimi ancak doğal renkte görünür. Kullanıcı isterse geri açar
-function riskYaz() { const a = riskGor(); HEDEF.risk = a ? 1 : 0; document.body.classList.toggle('uydu', !a); for (const b of $('katman').children) b.setAttribute('aria-pressed', (b.dataset.k === 'risk') === a); kirli = 3; }
-function riskAyar(a) { riskAcik = a; riskIst = a && acik.size > 0; riskYaz(); }
-$('katman').onclick = e => { const b = e.target.closest('button'); if (!b) return; riskAyar(b.dataset.k === 'risk'); adresYaz(false); };
+let riskIst = false; const riskGor = () => riskAcik && !yolAcik && !(acik.size && sec.il && !riskIst);      // bölgede yangın zamanı izlenirken risk rengi kalkar: yanan yerin değişimi ancak doğal renkte görünür. Kullanıcı isterse geri açar
+const SERIT = { risk: [$('serit').style.background, 'Düşük risk', 'Yüksek risk'], yol: [`linear-gradient(90deg,${UZAK_RENK.map((c, i) => `rgb(${c.map(v => Math.round(v * 225))}) ${[0, 50, 75, 100][i]}%`).join(',')})`, 'Yola yakın', '2 km ve uzak'] };
+function riskYaz() {
+  const a = riskGor(), k = yolAcik ? 'yol' : a ? 'risk' : 'uydu', l = SERIT[k === 'yol' ? 'yol' : 'risk']; HEDEF.risk = a ? 1 : 0; HEDEF.yol = k === 'uydu' ? 0 : 1; HEDEF.uzak = yolAcik ? 1 : 0; document.body.classList.toggle('uydu', k === 'uydu'); $('serit').style.background = l[0]; [...$('skala').querySelectorAll('.uc span')].forEach((e, i) => { e.textContent = l[i + 1]; }); $('yolm').textContent = '';
+  for (const b of $('katman').children) b.setAttribute('aria-pressed', b.dataset.k === k); kirli = 3;
+}
+function riskAyar(a) { const y = yolAcik; yolAcik = false; riskAcik = a; riskIst = a && acik.size > 0; riskYaz(); if (y && sec.il) bilgiYenile(); }
+function yolAyar() { yolAcik = true; riskYaz(); yolIste().then(() => { if (yolAcik && sec.il) bilgiYenile(); }); }
+const yolIste = async () => { yolOzet = (await YL.hazirla())?.o || null; kirli = 3; };
+function bilgiYenile() { const y = $('ic')?.scrollTop; bilgiYaz(); if (alttan()) alanKur(alan.konum, false); else if (y) $('ic').scrollTop = y; }
+$('katman').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.dataset.k === 'yol' ? yolAyar() : riskAyar(b.dataset.k === 'risk'); adresYaz(false); };
+const yolMetre = m => m < 150 ? '<150 m' : m < 950 ? `~${Math.round(m / 50) * 50} m` : m > 3900 && m <= 4000 ? '>4 km' : `~${sayi(m / 1000, 1)} km`;
+let yolIm = null;                                                 // imlecin altındaki yer (derece); dokunmatikte haritanın ortası
 
 $('yillar').innerHTML = [...YILLAR.map((y, i) => `<button data-y="${i}" aria-pressed="false">${y}</button>`), '<button data-y="tum" aria-pressed="false">Tümü</button>'].join('');      // tek seçim: bir yıl ya da altısı birikerek
 const yilAdi = l => l.length === YILLAR.length ? '2021-2026' : l.map(i => YILLAR[i]).join(', ').replace(/, (\d+)$/, ' ve $1');
@@ -509,10 +523,16 @@ function alanKur(konum, sigdirma = true) {
   b.addEventListener('click', e => { if (performance.now() - yut < 80) { e.stopPropagation(); e.preventDefault(); } }, true);
   b.addEventListener('click', e => {
     const c = e.target.closest('[data-ilce]'), y = e.target.closest('[data-y]'); if (c) return bolgeSec(sec.il, ILCE[c.dataset.ilce - 1]); if (y) return yilDegis(+y.dataset.y);
+    const g = e.target.closest('[data-git]'); if (g) { const [lo, la] = g.dataset.git.split(',').map(Number); serbest = true; if (alttan()) alanKur('kapali', false); return uc(bak(lo, la, dokunmatik ? 13 : 16, 0, 50)); }
     if (alttan() && e.target.closest('#bas')) alanKur(alan.konum === 'kapali' ? 'yarim' : 'kapali');
   });
 }
 
+function yolYazi(p) {                                             // bölgedeki riskli ormanın haritalı yola uzaklığı; ilde en uzak ilçeler
+  if (!yolOzet) return '<p class="not">Yol verisi yükleniyor.</p>'; const o = yolOzet[p.il ? 'ilceler' : 'iller'][p.no - 1]; if (!o) return '<p class="not">Bu bölgede uzaklık verecek kadar orman yok.</p>';
+  const l = p.il ? [] : p.ilceler.map(c => [c, yolOzet.ilceler[c.no - 1]]).filter(([, q]) => q && q.riskli === o.riskli && q.km2 >= 15).sort((a, b) => b[1].pay[2] - a[1].pay[2]).slice(0, 5);
+  return `<h3>${o.riskli ? 'Riskli ormanın' : 'Ormanın'} en yakın yola uzaklığı</h3><dl>${[['500 m\'den uzak', o.pay[1]], ['1 km\'den uzak', o.pay[2]], ['2 km\'den uzak', o.pay[3]]].map(([b, v]) => `<div><dt>${b}</dt><dd>%${sayi(v)}</dd><i style="--v:${v / 100}"></i></div>`).join('')}</dl><p class="not">Ortalama ${sayi(Math.round(o.ort / 10) * 10)} m, düz çizgiyle. ${o.riskli ? 'Skoru 40 ve üstü' : 'Skoru 40 ve üstü orman yok ya da çok az, bütün'} ${sayi(o.km2)} km² orman ve çalılık. İki kaynakta da olmayan yol sayılmaz.</p>${o.uzak ? `<p class="git"><button class="metin" data-git="${o.uzak[0]},${o.uzak[1]}">Yola en uzak yer, ${yolMetre(o.uzak[2])}</button></p>` : ''}${l.length ? `<h3>1 km'den uzak payı en yüksek ilçeler</h3><ol>${l.map(([c, q]) => `<li><button data-ilce="${c.no}"><span>${c.ad}</span><span>%${sayi(q.pay[2])}</span></button></li>`).join('')}</ol>` : ''}`;
+}
 const BIL = ['Geçmiş yangın', 'Orman ve çalı', 'Yaz iklimi', 'Eğim'], BAG = ['gecmis', 'ortu', 'iklim', 'egim'];
 function nedenYaz(p) {                                            // bileşenin buradaki düzeyi (0-100) ve skordaki ağırlığı; altta en büyük pay
   if (!p.bilesen) return ''; const k = p.katki.indexOf(Math.max(...p.katki)), a = V.dog.agirlik;
@@ -523,8 +543,8 @@ function bilgiYaz() {
   const sira = !ilce ? `81 il içinde ${p.sira}. sırada` : p.skor === null ? '' : `${il.ad} içinde ${p.sira}., Türkiye'de ${say} ilçe içinde ${p.trSira}. sırada`;
   $('bilgi').innerHTML = `<div id="bas"><h2 style="--uz:${Math.max(...(p.tam || p.ad).split(/[\s-]+/).map(k => k.length))}">${p.tam || p.ad}</h2><p class="skor">${p.skor === null ? '<b class="yok">Skor yok</b>' : `<b>${sayi(p.skor)}</b>`}<span>${p.skor === null ? `${il.ad} ilçesi` : `100 üzerinden göreli skor,<br>${sira}`}</span></p><button id="ac" aria-expanded="false" aria-controls="ic">Ayrıntı</button></div>
   <div id="ic">${p.skor === null ? `<p class="not">Bu ilçe skor hesabı için çok küçük. İçine ${p.hucre} skor hücresi düşüyor, güvenilir bir ortalama için en az 20 gerekir.</p>` : `<p class="sira">100 üzerinden göreli skor. ${sira[0].toLocaleUpperCase('tr') + sira.slice(1)}.</p>`}
-  ${ilce ? '' : il.ilceler.length ? `<h3>En riskli ilçeler</h3><ol>${il.ilceler.filter(c => c.skor !== null).slice(0, 5).map(c => `<li><button data-ilce="${c.no}"><span>${c.ad}</span><span>${sayi(c.skor)}</span></button></li>`).join('')}</ol>` : ''}
-  ${nedenYaz(p)}
+  ${yolAcik ? yolYazi(p) : ilce ? '' : il.ilceler.length ? `<h3>En riskli ilçeler</h3><ol>${il.ilceler.filter(c => c.skor !== null).slice(0, 5).map(c => `<li><button data-ilce="${c.no}"><span>${c.ad}</span><span>${sayi(c.skor)}</span></button></li>`).join('')}</ol>` : ''}
+  ${yolAcik ? '' : nedenYaz(p)}
   <h3>${t ? `Uydunun gördüğü ${sayi(t)} orman yangını noktası` : '2021-2026 arasında orman yangını noktası yok. Tarla ve anız yangınları sayılmaz.'}</h3>
   <div class="sutun">${p.nokta.map((n, i) => `<button data-y="${i}" aria-pressed="${yilSecili(String(i))}" aria-label="${YILLAR[i]}: ${sayi(n)} nokta, haritada göster"><span>${sayi(n)}</span><i style="height:${n ? Math.max(1, n / enk * 40) : 0}px"></i><em>${YILLAR[i]}</em></button>`).join('')}</div>
   <p class="not yn">${ynYazi()}</p>${p.nokta[5] ? '<p class="not">2026 sayısı 22 Aralık\'a kadardır.</p>' : ''}</div>`;
@@ -588,10 +608,11 @@ function evDugmesi() { const e = ev(), s = sinemada || (!serbest && !sec.il) || 
   <p>Ormanlık alanın en riskli %10 ve %20'lik dilimlerinde, yalnız geçmiş yangınlara bakan bir harita 2025 noktalarını bu skordan biraz daha çok yakaladı. Uydu küçük ve kısa yangınların çoğunu kaçırabilir.</p>
   <p>Altı yıl kısa bir dönemdir. Rüzgâr, yakıt nemi, ağaç türü, yollar ve insan etkinliği hesapta yoktur. Bir nokta bir yangın demek değildir; büyük bir yangın yüzlerce nokta bırakır.</p>
   <h3>Görüntü</h3><p>Zemin Sentinel-2 uydu görüntüsüdür. Tek bir günün fotoğrafı değil, birleştirilmiş görüntüdür; tarihi yangınlarınkiyle aynı değildir, yangın öncesini ya da sonrasını göstermez. Kabartma gerçek yükseklik verisidir. Yaklaştıkça daha ince görüntü iner: uydu pikseli genelde yaklaşık 33 metreye, Ege, Akdeniz ve Güney Marmara'daki 25 derecelik hücrede yaklaşık 17 metreye, yükseklik noktalarının arası yaklaşık 30 metreye düşer. Yükseklik uzakta 2,4, orta yakınlıkta 1,6, en yakında 1,2 kat abartılıdır. Akşam güneşi alçaktan vurur; dağ gölgeleri gerçek araziden hesaplanır, vadilerdeki pus görsel bir tercihtir. Komşu ülkeler veri kapsamı dışında olduğu için karanlıktır.</p>
-  <h3>Yakında ne gerçek, ne temsilî</h3><p>Ormanın, açıklığın ve suyun yeri uydudan gelir. Uydu pikselinden dar dereler su olarak çizilmez. Tek tek ağaçlar gelmez: yerleri, boyları ve türleri uydudaki orman yoğunluğuna, yüksekliğe ve bölgeye göre üretilir. Bu yüzden ağaç türleri yakıt verisi olarak kullanılamaz. Yaklaşınca zeminde beliren taş, toprak ve ot dokusu da yapaydır. Uydu zeytinlik, narenciye ve fındık gibi bahçeleri ormandan güvenle ayıramaz, bunlar da orman gibi görünebilir. Binalar ve yollar ayrıca çizilmez; şehir, uydu piksellerinin renk dokusu olarak kalır. En yakında skor rengi solar, çünkü bir skor hücresi ekrandan büyüktür; orada renk çubuğunun yerine bakılan ilçenin skoru yazar.</p>
+  <h3>Yakında ne gerçek, ne temsilî</h3><p>Ormanın, açıklığın ve suyun yeri uydudan gelir. Uydu pikselinden dar dereler su olarak çizilmez. Tek tek ağaçlar gelmez: yerleri, boyları ve türleri uydudaki orman yoğunluğuna, yüksekliğe ve bölgeye göre üretilir. Bu yüzden ağaç türleri yakıt verisi olarak kullanılamaz. Yaklaşınca zeminde beliren taş, toprak ve ot dokusu da yapaydır. Uydu zeytinlik, narenciye ve fındık gibi bahçeleri ormandan güvenle ayıramaz, bunlar da orman gibi görünebilir. Binalar ayrıca çizilmez; şehir, uydu piksellerinin renk dokusu olarak kalır. En yakında skor rengi solar, çünkü bir skor hücresi ekrandan büyüktür; orada renk çubuğunun yerine bakılan ilçenin skoru yazar.</p>
   <h3>Yangın sırası ve yanık alan</h3><p>Yıl seçince noktalar uydunun onları gördüğü sırayla yanar; gün ve saat Türkiye saatidir. Uydu günde birkaç kez geçtiği için bu, yangının başladığı an değildir. Yakında her nokta, uydu pikselinin içinde kalacak biçimde en çok yaklaşık 155 metre kaydırılır. Kararmış zemin, yanmış ağaç ve duman temsilîdir: seçilen yılın noktalarının çevresini gösterir, yanan alanın ölçülmüş sınırını ya da bugünkü durumu göstermez.</p>
+  <h3>Yollar</h3><p>Yollar yalnız gösterilir, skora girmez. İki kaynaktan gelir. İlki OpenStreetMap. Mavi çizgiler, Microsoft'un uydu ve hava görüntüsünden otomatik çıkardığı ve OpenStreetMap'te olmayan yollardır (Nisan 2025). OpenStreetMap'ten araçla gidilebilen yollar alındı: ana yol, köy yolu, sokak, orman ve tarla yolu. Tünel, patika ve yaya yolu yoktur. "Yollar" görünümünde skoru 40 ve üstü orman ve çalılık, en yakın yola düz çizgi uzaklığına göre renklenir. Uzaklık yaklaşık 60 metrelik ızgarada ölçülür; dere, uçurum ve eğim hesaba katılmaz.</p><p>Otomatik çizgilerden riskli ormana düşen 30 rastgele noktaya başka bir uydu görüntüsünde baktım: 25'inde yol açıkça görünüyordu, 4'ü belirsizdi, 1'i dere yatağına benziyordu. "Yola 1 km'den uzak" çıkan 24 rastgele noktanın 4'ünde ise çevrede iki kaynağın da kaçırdığı bir yol vardı. Yani haritada yol görünmeyen yerde yol olabilir. Çizilen yolun açık, geçilebilir ya da itfaiye aracına uygun olduğu da bilinmez.</p>
   <h3>İlgili çalışmalar</h3><p>Bu konuda çalışan kişilerin işleri: <a href="https://koridorlab.com" target="_blank" rel="noopener">KoridorLab</a> (yangının 12 saat içinde yayılması, Fehmi Atican), <a href="https://ormantakip.com" target="_blank" rel="noopener">Orman Takip</a> (güncel uydu tespitleri ve yanık alan), <a href="https://dergipark.org.tr/en/pub/jag/article/1695746" target="_blank" rel="noopener">Manavgat'ta yakıt yükü</a> (Çetin, 2025), <a href="https://doi.org/10.1016/j.pyro.2026.100042" target="_blank" rel="noopener">İzmir ve Manisa'da yangın kırılganlığı</a> (Çetin, Türkeş, Bozyürük, Ghosh, 2026), <a href="https://doi.org/10.5194/essd-2026-701" target="_blank" rel="noopener">OGM kayıtlarından yangın envanteri</a> (Ekberzade, 2026, ön baskı).</p>
-  <h3>Kaynaklar</h3><p>NASA FIRMS, ESA WorldCover 2021 ve Sentinel-2 bileşik görüntüsü (değiştirilmiş Copernicus Sentinel verisi içerir), WorldClim, AWS Terrain Tiles, geoBoundaries. İlçe sınırları: geoBoundaries üzerinden © OpenStreetMap katkıcıları, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">ODbL</a>.</p>`;
+  <h3>Kaynaklar</h3><p>NASA FIRMS, ESA WorldCover 2021 ve Sentinel-2 bileşik görüntüsü (değiştirilmiş Copernicus Sentinel verisi içerir), WorldClim, AWS Terrain Tiles, geoBoundaries. Yollar © OpenStreetMap katkıcıları ve Microsoft RoadDetections, ilçe sınırları geoBoundaries üzerinden © OpenStreetMap katkıcıları, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">ODbL</a>.</p>`;
 }
 
 /* ------------------------------------------------------------------ hareket */
@@ -605,7 +626,7 @@ tuval.addEventListener('pointerdown', e => {
 });
 tuval.addEventListener('pointermove', e => {
   const o = basili.get(e.pointerId), p = yer(e);
-  if (!o) { if (e.pointerType === 'mouse' && !e.buttons && !sinemada && !ucus) { const t = hedefAt(...p); tuval.style.cursor = t ? 'pointer' : ''; uzeriAyar(t, ...p); } return; }
+  if (!o) { if (e.pointerType === 'mouse' && !e.buttons && !sinemada && !ucus) { const t = hedefAt(...p); tuval.style.cursor = t ? 'pointer' : ''; uzeriAyar(t, ...p); if (yolAcik) { const q = yakala(...p); yolIm = q && [q[0] / KX + 10, q[1] / KZ + 4]; yolOlc(); } } return; }
   basili.set(e.pointerId, p);
   if (basili.size === 1 && !ilk.iki) {
     if (!ilk.oynadi && Math.hypot(p[0] - ilk.p[0], p[1] - ilk.p[1]) < (e.pointerType === 'mouse' ? 5 : 10)) return; if (!ilk.oynadi) uzeriAyar(null); ilk.oynadi = serbest = true;
@@ -621,7 +642,7 @@ const birakti = e => {
   }
 };
 let tikBek = 0; tuval.addEventListener('pointerup', birakti); tuval.addEventListener('pointercancel', birakti); tuval.addEventListener('contextmenu', e => e.preventDefault());
-tuval.addEventListener('pointerleave', () => { if (!basili.size) uzeriAyar(null); });
+tuval.addEventListener('pointerleave', () => { yolIm = null; if (!basili.size) uzeriAyar(null); });
 sahneEl.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false }); addEventListener('gesturestart', e => e.preventDefault());   // iki parmak sayfayı büyütmesin
 function tikla(h) {                                                   // hedef, dokunulan anda bulunur: ipucu kapanınca harita 12 px kayar
   if (!$('yontem').hidden) return yontem(false); uzeriAyar(null);
@@ -659,16 +680,20 @@ function akisOlc(t, ara) {
   else if (!akis.dur) akis.dur = t; else if (PR !== PRT && t - akis.dur > 220) prKur(PRT);
 }
 function dongu(t) { requestAnimationFrame(dongu); if (!elle) { akisOlc(t, t - onceki); adimla(t); } }
+const yolG = { c: 0, u: 0 };                                        // çizilen çizgi ve uzaklık rengi
+function yolCiz() {                                                // Risk görünümünde yol, yaklaşınca belirir; Yollar görünümünde her uzaklıkta
+  const c = sinemada ? 0 : yolG.c * Math.max(yolG.u, 1 - yum(45, 80, K.d)) * (acik.size ? Math.max(yolG.u, .7) : 1); if (c > .004 && !YL.dizin()) yolIste(); YL.kare(c, sinemada ? 0 : yolG.u, K, tabanY(K), kamera, sahneEl.clientWidth, sahneEl.clientHeight, kesitte);
+}
 function adimla(t) {
   saat = t; const dt = kis((t - onceki) / 1000, .001, .1); onceki = t; if (sinemada) return;
   if (ucus) { const k = kis((t - ucus.t0) / ucus.ms, 0, 1); Object.assign(K, ara(ucus.a, ucus.b, ease(k), ucus.k)); Object.assign(H, K); if (k >= 1) ucus = null; kirli = 3; }
   if (hiz) { const f = Math.exp(-dt * 4.2); H.x += hiz[0] * dt; H.z += hiz[1] * dt; sinirla(H); K.x = H.x; K.z = H.z; hiz = Math.hypot(hiz[0] * f, hiz[1] * f) < H.d * .01 ? null : [hiz[0] * f, hiz[1] * f]; kirli = 3; }
   const q = 1 - Math.exp(-dt * 8.5), fd = Math.log(H.d / K.d); if (Math.abs(fd) > 1e-4 || Math.hypot(H.x - K.x, H.z - K.z) > K.d * 1e-4 || Math.abs(H.az - K.az) + Math.abs(H.eg - K.eg) > .01) { const d0 = K.d; K.d *= Math.exp(fd * q); const o = Math.abs(H.d - d0) > d0 * 1e-3 ? kis((K.d - d0) / (H.d - d0), 0, 1) : q; K.x += (H.x - K.x) * o; K.z += (H.z - K.z) * o; K.az += (H.az - K.az) * q; K.eg += (H.eg - K.eg) * q; kirli = 3; } else Object.assign(K, H);
   const g = (a, b, h = 4.5) => { if (Math.abs(a - b) < .002) return b; kirli = 3; return a + (b - a) * (1 - Math.exp(-dt * h)); };
-  U.uRiskA.value = g(U.uRiskA.value, HEDEF.risk); U.uGece.value = g(U.uGece.value, HEDEF.gece); U.uSecA.value = g(U.uSecA.value, HEDEF.sec); U.uYil.value = U.uYil.value.map((v, i) => g(v, HEDEF.yil[i]));
+  U.uRiskA.value = g(U.uRiskA.value, HEDEF.risk); U.uGece.value = g(U.uGece.value, HEDEF.gece); yolG.c = g(yolG.c, HEDEF.yol); yolG.u = g(yolG.u, HEDEF.uzak); U.uSecA.value = g(U.uSecA.value, HEDEF.sec); U.uYil.value = U.uYil.value.map((v, i) => g(v, HEDEF.yil[i]));
   const [kx, ky] = kayHedef(); kayX = g(kayX, kx, 5); kayY = g(kayY, ky, 5);
   const cz = U.uCz.value; cz.set(g(cz.x, yakinda() ? 1 : 0), g(cz.y, sec.il ? 1 : 0), U.uSecA.value, g(cz.w, HEDEF.uz, 14)); U.uSecB.value = g(U.uSecB.value, HEDEF.ilce, 7); if (belir(dt)) kirli = 3; if (Y.adimla(dt)) { kirli = 3; orman?.golgeYenile(); }
-  if (kirli > 0) { kirli--; kur(K); secHucre(); sinirCiz(K); ciz(); etiketYaz(); temsilYaz(); evDugmesi(); }
+  if (kirli > 0) { kirli--; kur(K); secHucre(); sinirCiz(K); yolCiz(); ciz(); etiketYaz(); temsilYaz(); evDugmesi(); }
 }
 
 /* ------------------------------------------------------------------ sinema: kare(t) yalnız t'ye bağlıdır */
@@ -738,7 +763,7 @@ function sinemaCiz(t) {
   const ac = (a, b, c, d_) => yum(a, b, t) * (1 - yum(c, d_, t)); sinemaSec(0);
   U.uRiskA.value = yum(7.2, 9.2, t); U.uGece.value = (1 - yum(6.6, 8.6, t)) * .82 + ac(16.4, 17.4, 21.8, 23.2) * .18; U.uYil.value = [1 - yum(7, 8.4, t) + ac(16.6, 17.6, 22.6, 24), 0, 0, 0, 0, 0]; Y.kare(film.bas + Math.max(0, t - FILM_BAS));
   const mu = ac(11.3, 12.3, 18, 19.2); U.uSecA.value = mu; U.uSecB.value = yum(14.4, 15.4, t); U.uCz.value.set(0, ac(12.6, 13.6, 16.4, 17.6), mu, 0);
-  const s = sinemaDurum(t); kur(s); if (t > 21.8 && t < 25.4) U.uRiskY.value = kar(RISK_YAKIN, 1, yum(22.6, 24.8, t)); const eksik = sinemaIste(); sinirCiz(s); ciz(true);
+  const s = sinemaDurum(t); kur(s); if (t > 21.8 && t < 25.4) U.uRiskY.value = kar(RISK_YAKIN, 1, yum(22.6, 24.8, t)); const eksik = sinemaIste(); sinirCiz(s); yolCiz(); ciz(true);
   const [b, k, o, y] = sinemaMetin(t), e = $('altyazi'); if (e.firstChild?.textContent !== b || e.lastChild?.textContent !== k) e.innerHTML = `<b>${b}</b><span>${k}</span>`; e.classList.toggle('zamanli', t < 7); e.style.opacity = o; e.style.transform = `translateY(${y.toFixed(2)}px)`; $('oynat').style.opacity = 1 - yum(6.2, 6.8, t); $('skala').style.opacity = yum(7.4, 9, t) * yum(.45, .85, U.uRiskY.value); return eksik;      // yakın planda çubuk etiketleriyle birlikte kalkar
 }
 let sinemaSira = Promise.resolve(), sinemaSoz = null;
@@ -758,13 +783,13 @@ window.sinema = {
 const KORU = ['en', 'boy', 'dokun', 'pr', 'azhareket', 'sinama', 'olcum'], kod = s => s.replace(/[%&+#=]/g, encodeURIComponent).replace(/ /g, '+'); let sonAdres = location.hash;
 function adresYaz(yeni, bakisla) {                                // seçim yeni geçmiş kaydı açar, yıl ve katman var olanı günceller. bakisla: kamera yerinde kaldıysa bakış da yazılır, ileri düğmesi aynı yere döner
   if (sinemada) return; const h = new URLSearchParams(location.hash.slice(1)), p = KORU.filter(k => h.has(k)).map(k => k + (h.get(k) ? '=' + h.get(k) : '')); if (sec.il) p.push('il=' + kod(sec.il.ad)); if (sec.ilce) p.push('ilce=' + kod(sec.ilce.ad));
-  if (acik.size) p.push('yangin=' + (acik.size === YILLAR.length ? 'tum' : [...acik].sort().map(i => YILLAR[i]).join())); if (!riskAcik) p.push('uydu'); if (bakisla) p.push('bak=' + [35 + K.x / KX, 39 - K.z / KZ, K.d, K.az, K.eg].map((v, i) => +v.toFixed(i < 2 ? 4 : i === 2 ? 2 : 0)).join()); const y = p.length ? '#' + p.join('&') : location.pathname + location.search; history[yeni && new URL(y, location.href).href !== location.href ? 'pushState' : 'replaceState']({ harita: 1 }, '', y); sonAdres = location.hash;
+  if (acik.size) p.push('yangin=' + (acik.size === YILLAR.length ? 'tum' : [...acik].sort().map(i => YILLAR[i]).join())); if (yolAcik) p.push('yollar'); else if (!riskAcik) p.push('uydu'); if (bakisla) p.push('bak=' + [35 + K.x / KX, 39 - K.z / KZ, K.d, K.az, K.eg].map((v, i) => +v.toFixed(i < 2 ? 4 : i === 2 ? 2 : 0)).join()); const y = p.length ? '#' + p.join('&') : location.pathname + location.search; history[yeni && new URL(y, location.href).href !== location.href ? 'pushState' : 'replaceState']({ harita: 1 }, '', y); sonAdres = location.hash;
 }
 async function adres(ilkAcilis, koru) {                            // koru: geri ve ileri düğmesi; açık yıllar ve katman kalır, adres onlara eşitlenir
   const h = new URLSearchParams(location.hash.slice(1)), ms = ilkAcilis ? 0 : undefined;
   const tam = !ilkAcilis && !koru; if (tam && !h.has('yangin') && acik.size) { acik.clear(); yilYaz(); } if (h.has('yangin')) { acik.clear(); const l = h.get('yangin').split(',').map(v => YILLAR.indexOf(+v)).filter(i => i >= 0); if (l.length === 1) acik.add(l[0]); else if (l.length || h.get('yangin') === 'tum') for (const i of YILLAR.keys()) acik.add(i);      // eski çok yıllı adresler hepsini açar
     yilYaz(); }
-  if (h.has('uydu')) riskAyar(false); else if (tam && !riskAcik) riskAyar(true);
+  if (h.has('yollar')) yolAyar(); else if (h.has('uydu')) riskAyar(false); else if (tam && (!riskAcik || yolAcik)) riskAyar(true);
   const a = sade(h.get('il') || ''), b = sade(h.get('ilce') || ''); if (b) await ilceSoz;
   const il = IL.find(p => sade(p.ad) === a), l = b ? ILCE.filter(c => sade(c.ad) === b && (!a || c.il === il)) : [], c = l.length === 1 ? l[0] : null, bk = h.has('bak') ? h.get('bak').split(',').map(Number) : [], gb = bk.length >= 3 && bk.every(Number.isFinite);
   if (il || c) bolgeSec(il || c.il, c, { ms, yaz: false, git: !gb }); else if (!ilkAcilis && !h.has('sinema')) bolgeSec(null, null, { yaz: false, git: !gb });
@@ -781,7 +806,7 @@ new ResizeObserver(boyut).observe(sahneEl); new ResizeObserver(() => { kirli = M
 tuval.addEventListener('webglcontextlost', e => { e.preventDefault(); $('yukle').textContent = 'Harita durdu, çünkü tarayıcı 3D belleğini geri aldı. Sayfayı yenile.'; document.body.classList.remove('hazir'); document.body.classList.add('hata'); });
 history.replaceState({ harita: 1 }, ''); await adres(true); if (!sinemada && (sec.il || yakinda() || PAR.has('bak'))) await ilceSoz;
 async function onYukle() {                                       // derin bağlantı: bakılan yerin karoları inmeden perde açılmaz (en çok 5 sn)
-  U.uRiskA.value = HEDEF.risk; U.uGece.value = HEDEF.gece; U.uSecA.value = HEDEF.sec; U.uSecB.value = HEDEF.ilce; U.uYil.value = [...HEDEF.yil]; [kayX, kayY] = kayHedef(); if (sec.il && !serbest) uc(bolgeBakis(), 0);
+  U.uRiskA.value = HEDEF.risk; U.uGece.value = HEDEF.gece; yolG.c = HEDEF.yol; yolG.u = HEDEF.uzak; U.uSecA.value = HEDEF.sec; U.uSecB.value = HEDEF.ilce; U.uYil.value = [...HEDEF.yil]; [kayX, kayY] = kayHedef(); if (sec.il && !serbest) uc(bolgeBakis(), 0);
   const bit = performance.now() + 7000; for (let tur = 0; tur < 5; tur++) {      // hücre, ince karo, maske sırayla gerekir
     kur(K); const l = secHucre(true); if (!l.length || performance.now() > bit) break; await Promise.race([Promise.all(l.map(([, c, k]) => yukle(c, k))), new Promise(r => setTimeout(r, Math.max(bit - performance.now(), 0)))]);
     for (const c of HUCRE) for (const k of ['a', 'b', 'y_']) if (c[k] === 2) c['s' + k[0]] = 1; for (const t of KARO.values()) if (t.r === 2) t.s = 1; belir(0);
@@ -791,4 +816,4 @@ async function onYukle() {                                       // derin bağla
 if (!sinemada) await onYukle(); if (AGAC && DZ && !sinemada) setTimeout(() => { if (!sinemada) ormanKur(true); }, 1200); document.body.classList.add('hazir'); requestAnimationFrame(dongu); if (!sinemada) requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => document.body.classList.remove('ani'), 300)));
 if (PAR.has('sinama')) ilceSoz.then(() => import('./sinama.js')).then(m => m.default({ K, H, IL, ILCE, tuval, kamera, yakala, ilAt, ilceAt, hedefAt, yukM, abart, sinirla, kur, uc, bolgeSec, bosAlan, bolgeBakis, duzen, alan, alanKur, uzeri, HUCRE, acik, KX, KZ, YER, U, R, ev, sinemaDurum, Y, KARO, durum: () => ({ sec, ucus, serbest, inen, kirli, orman, sinemada }), ilerle: ms => { elle = true; for (const s = saat + ms; saat < s;) adimla(saat + 16); } }, PAR.get('sinama')));
 if (PAR.has('olcum')) setTimeout(() => console.log('olcum ' + JSON.stringify({ ucgen: R.info.render.triangles, cizim: R.info.render.calls, sinirParca: SINIR?.kosegen, karo: HUCRE.filter(c => c.a > 0 || c.b > 0 || c.y_ > 0).length, ince: karoSay(4), ince2: karoSay(8), orman: orman?.sayac(), pr: +PR.toFixed(2), inen_MB: +(performance.getEntriesByType('resource').reduce((s, r) => s + r.encodedBodySize, 0) / 1e6).toFixed(2), dosya: performance.getEntriesByType('resource').length })), 6000);
-if (PAR.has('olcum')) window.D = { T, R, U, K, H, Y, KARO, HUCRE, HAVUZ, uc, bak, kur, ciz, secHucre, sinirla, yukM, kamera, belir, abart, adresYaz, orman: () => orman, sakin: () => !inen && kirli <= 0 && !ucus, elle: v => { elle = v; }, adimla, yeni: () => { kirli = 3; }, akis };   // yalnız ölçüm ve sınama
+if (PAR.has('olcum')) window.D = { T, R, U, K, H, Y, KARO, HUCRE, HAVUZ, uc, bak, kur, ciz, secHucre, sinirla, yukM, kamera, belir, abart, adresYaz, orman: () => orman, YL, sakin: () => !inen && YL.sakin() && kirli <= 0 && !ucus, elle: v => { elle = v; }, adimla, yeni: () => { kirli = 3; }, akis };   // yalnız ölçüm ve sınama

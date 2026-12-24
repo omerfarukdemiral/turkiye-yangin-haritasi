@@ -51,7 +51,7 @@ vec3 kok(){vec3 p=vec3(aP.x,aP.z*uAgAb,aP.y);vec2 w=(modelMatrix*vec4(p,1.)).xz-
 void hazirla(vec3 dunya,out float olcek,out float uzak){
   uzak=distance(dunya,uAgKam);float e=rst(1.);yanma=smoothstep(e*.72,e*.72+.28,aY.x*uAgYanik*agacYanik(dunya.xz));
   olcek=smoothstep(0.,.10,(1.-smoothstep(uAgUzak.x,uAgUzak.y,uzak))*1.1-aQ.w);
-  olcek*=1.-smoothstep(.55,.8,yanma)*step(.70,rst(3.));                       // yananların bir kısmı devrilmiştir
+  olcek*=(1.-smoothstep(.55,.8,yanma)*step(.70,rst(3.)))*agacYol(dunya);                       // yananların bir kısmı devrilmiştir
   tint=vec4(aR.rgb*2.,aR.a);tane=smoothstep(.05,.5,yanma);}
 vec2 egil(float y){return (aY.zw-.5)*.34*y;}
 float modelNo(){float m=floor(aQ.x*255.+.5);return yanma>.5&&abs(m-${KAYA_MODEL}.)>.5&&m<${OT_MODEL - 1}.5?${YANIK_MODEL}.+step(.5,rst(5.)):m;}
@@ -135,6 +135,7 @@ await agacKur(R, secenek) -> orman
   secenek.renk(x,z)       [r,g,b] çarpan, 1 = değişmez; uydu tonuna yaklaştırmak için (isteğe bağlı)
   secenek.gunes           güneşe doğru birim vektör; gunRenk, gokRenk: doğrusal ışık şiddeti [r,g,b]
   secenek.bitirGLSL       'vec3 agacBitir(vec3 c, vec3 p){...}' ve gereken bildirimler: pus, gece ve ton eşleme burada
+  secenek.yolGLSL         'float agacYol(vec3 p){...}' (isteğe bağlı): 0 dönen yere ağaç çizilmez
   secenek.uniforms        bitirGLSL'in kullandığı uniform nesneleri
   secenek.dunyaYaricap    dünya birimiyle; verilirse aynı eğrilik uygulanır (merkez guncelle ile gelir)
   secenek.kalite          'yuksek' | 'orta' | 'telefon'
@@ -179,7 +180,7 @@ export async function agacKur(R, S) {
   })();
 
   /* ---- gereçler */
-  const baslik = S.bitirGLSL || 'vec3 agacBitir(vec3 c,vec3 p){return c;}', yanikBas = S.yanikGLSL || 'float agacYanik(vec2 p){return 1.;}', kose = v => v.replace('//YANIK', yanikBas), dolgu = f => f.replace('//BASLIK', baslik).replace(/AGK/g, `vec2(${SUTUN * N}.,${SATIR * N}.)`);
+  const baslik = S.bitirGLSL || 'vec3 agacBitir(vec3 c,vec3 p){return c;}', yanikBas = (S.yanikGLSL || 'float agacYanik(vec2 p){return 1.;}') + (S.yolGLSL || 'float agacYol(vec3 p){return 1.;}'), kose = v => v.replace('//YANIK', yanikBas), dolgu = f => f.replace('//BASLIK', baslik).replace(/AGK/g, `vec2(${SUTUN * N}.,${SATIR * N}.)`);
   const gDuz = new T.ShaderMaterial({ uniforms: { ...U, uGolGec: u(0) }, vertexShader: kose(DUZLEM_V), fragmentShader: dolgu(DUZLEM_F), alphaToCoverage: true, side: T.DoubleSide });
   const gGol = new T.ShaderMaterial({ uniforms: { ...U, uGolGec: u(1), uAgGol: u(null) }, defines: { GOLGE: 1 }, vertexShader: kose(DUZLEM_V), fragmentShader: dolgu(DUZLEM_F), side: T.DoubleSide });
   const kare = new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]);
@@ -284,7 +285,7 @@ export async function agacKur(R, S) {
   const ortRT = new T.WebGLRenderTarget(512, 512, { samples: 4, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, anisotropy: 4 });
   function ortuPisir(tur) {                                          // tur(x, z, h, z0): örnek yamanın tür karışımı
     const v = karoVeri(0, 0, { yogunluk: () => .97, yukseklik: () => 0, tur }), g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.BufferAttribute(kare, 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('aP', new T.InstancedBufferAttribute(v.P, 4)); for (const [a, d] of [['aQ', v.A], ['aR', v.B], ['aY', v.C]]) g.setAttribute(a, new T.InstancedBufferAttribute(d, 4, true)); g.instanceCount = v.n;
-    const UU = { ...U, uAgKam: u(new T.Vector3(KARO / 2, 9000, KARO / 2).multiplyScalar(birim)), uAgMer: u(new T.Vector3()), uAgUzak: u(new T.Vector2(1e5, 2e5)), uAgYakin: u(0), uAgYanik: u(0), uAgEgri: u(0), uAgAb: u(1) };
+    const UU = { ...U, uAgKam: u(new T.Vector3(KARO / 2, 9000, KARO / 2).multiplyScalar(birim)), uAgMer: u(new T.Vector3()), uAgUzak: u(new T.Vector2(1e5, 2e5)), uAgYakin: u(0), uAgYanik: u(0), uAgEgri: u(0), uAgAb: u(1), uYolAg: u(0) };
     const m1 = new T.ShaderMaterial({ uniforms: { ...UU, uGolGec: u(0) }, vertexShader: kose(DUZLEM_V), fragmentShader: DUZLEM_F.replace('//BASLIK', HAM).replace(/AGK/g, `vec2(${SUTUN * N}.,${SATIR * N}.)`), alphaToCoverage: true, side: T.DoubleSide }), m2 = new T.ShaderMaterial({ uniforms: { ...UU, uGolGec: u(1), uAgGol: u(null) }, defines: { GOLGE: 1 }, vertexShader: kose(DUZLEM_V), fragmentShader: dolgu(DUZLEM_F), side: T.DoubleSide });
     const zemin = new T.ShaderMaterial({ uniforms: UU, vertexShader: ORT_ZEMIN[0], fragmentShader: ORT_ZEMIN[1] });
     const s1 = new T.Scene(), s2 = new T.Scene(); for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) for (const [s, m] of [[s1, m1], [s2, m2]]) { const e = new T.Mesh(g, m); e.frustumCulled = false; e.scale.setScalar(birim); e.position.set(i * KARO * birim, 0, j * KARO * birim); s.add(e); }

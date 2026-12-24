@@ -49,6 +49,17 @@ Düzey 8 karolarının 576'sı deniz görmeyen hücrededir. Datça'nın batısı
 
 **Yanık alan.** Yalnız yıl seçiliyken, o yılın noktalarının çevresinde zemin koyulaşır, ağaçlar kararır ve seyrekleşir. Ölçülmüş yanık sınırı değildir.
 
+**Yollar.** Yalnız gösterilir, skora girmez. OpenStreetMap'ten araçla gidilebilen yollar alındı (ana yol, köy ve bağlantı yolu, sokak ve hizmet yolu, `track`); tünel, patika ve yaya yolu alınmadı. Microsoft RoadDetections'tan (Nisan 2025, görüntüden otomatik) yalnız OpenStreetMap yolundan 25 m'den uzak kalan ve en az 80 m süren parçalar eklendi, rayların 20 m yakını atıldı. Bu yaklaşık 208 bin km'dir, 15 bin km'si riskli ormandadır. Uzaklık, 58 x 74 m ızgarada düz çizgiyle ölçülür; arazi, engel, yolun durumu ve genişliği hesaba katılmaz, süre anlamına gelmez. "Riskli orman", skoru 40 ve üstü orman ve çalıdır (42.342 km²).
+
+| Riskli ormanın yola uzaklığı | Yalnız OpenStreetMap | İki kaynak |
+|---|---:|---:|
+| 500 m'den uzak | %35,4 | %18,2 |
+| 1 km'den uzak | %16,8 | %4,7 |
+| 2 km'den uzak | %4,2 | %0,5 |
+| Ortalama | 538 m | 298 m |
+
+Denetim, başka bir uydu görüntüsünde (Esri) gözle yapıldı; örnek küçüktür. Riskli ormana düşen 30 rastgele Microsoft yol noktasının 25'inde yol açıkça görünüyordu, 4'ü belirsizdi, 1'i dere yatağına benziyordu. "1 km'den uzak" çıkan 24 rastgele noktanın 20'sinin çevresinde yol görünmüyordu, 4'ünde iki kaynağın da kaçırdığı yol vardı. Bakılan pencere yaklaşık 950 m genişliktedir, 1 km'lik çevrenin tamamını kapsamaz; kaçırılan yol daha çok olabilir.
+
 **Komşu ülkeler** karanlıkta bırakıldı. Sınır geoBoundaries'ten gelir, geçiş yaklaşık 3 km'dir.
 
 ### Yapay olan
@@ -58,7 +69,7 @@ Düzey 8 karolarının 576'sı deniz görmeyen hücrededir. Datça'nın batısı
 - Uydu pikselinden ince görünen taç pürüzü ve küçük yamaç kırıkları. İnce karo indikçe payı azalır.
 - Yanık zemin, yanmış ağaç, ince duman ve kor ışığı.
 - Vadi pusunun yoğunluğu, güneşin rengi, yakın bakışta artan pozlama ve gölge dolgusu.
-- Binalar ve yollar çizilmez. Yerleşim, uydunun açık-koyu dokusuyla görünür ve sayfa bunu "binalar çizilmez" diye yazar. Elde daha ince gerçek veri olmadığı için kentte tekerlek ve düğmeler 3,2 km'de durur. Kent, insan yüzeyi ile yan yana piksellerin farkından tanınır; Iğdır ve Trakya gibi yerlerde sık parçalı tarla da kent sayılabilir.
+- Binalar çizilmez. Yol çizgisinin kalınlığı ve rengi temsilîdir, yolun çevresindeki ağaçlar çizgi görünsün diye kaldırılır. Yerleşim, uydunun açık-koyu dokusuyla görünür ve sayfa bunu "binalar çizilmez" diye yazar. Elde daha ince gerçek veri olmadığı için kentte tekerlek ve düğmeler 3,2 km'de durur. Kent, insan yüzeyi ile yan yana piksellerin farkından tanınır; Iğdır ve Trakya gibi yerlerde sık parçalı tarla da kent sayılabilir.
 - Deniz yüzeyindeki pürüz ve yansıma.
 - Deniz ve göl adlarının yerleri elle girildi, yaklaşıktır. İl ve ilçe adı, bölgenin en iç noktasına yazılır; yerleşim merkezini göstermez.
 
@@ -92,8 +103,8 @@ Düzey 8 karolarının 576'sı deniz görmeyen hücrededir. Datça'nın batısı
 | Genel görünümden yakına uçuşun eklediği, telefon (390x844; aynı yerler) | 2,1-4,2 MB, ortalama 3,0 |
 | Tekerlekle ya da izleme yüzeyiyle genel görünümden 1 km'ye iniş, masaüstü (piksel oranı 1 ve 2) | 4,4-4,7 MB |
 | İki parmakla genel görünümden 1,4 km'ye iniş, telefon | 2,4-2,8 MB |
-| Bütün `site/` (`k2/` karoları dahil) | yaklaşık 925 MB, 8.900 dosya |
-| En büyük tek dosya | 1,8 MB |
+| Bütün `site/` (`k2/` ve `y/` karoları dahil) | yaklaşık 1,2 GB, 13.400 dosya (diskte) |
+| En büyük tek dosya | 4,2 MB (`veri/ilceler.geojson`), haritada 1,8 MB |
 
 Türkiye 1 derecelik 120 hücreye bölündü. Yaklaşınca sırayla orta renk (375 piksel/derece), yükseklik ve ışık (384), keskin renk (750) iner. Ardından `k2/` karoları kameraya yakınlık sırasıyla iner; gereken uzaklık dışına çıkanın inişi yarıda kesilir. Uçuş sırasında yol üstündeki yerler için yalnız kaba karo, varış yeri için ince karo istenir. Tekerlek ve iki parmakla hızlı yakınlaşırken de öyledir: ince karo el durunca (farede 0,3, dokunmada 0,45 saniye) istenir. Yatık bakışta ufka yakın hücrelerin ince karosu istenmez.
 
@@ -127,12 +138,17 @@ Ham veri repoda yoktur; hangi dosyanın nereye konacağı `KAYNAKLAR.md` içinde
 .venv/bin/python araclar/7_isik.py           # vadi.bin (~5 sn)
 .venv/bin/python araclar/skor/3_noaa20.py  # NOAA-20 noktalarını süzer, skoru 2025 ve 2026 ile sınar
 .venv/bin/python araclar/10_noaa20.py        # yangin.bin, yangin-zaman.bin ve yıl sayıları
+.venv/bin/python araclar/13_yol_oku.py       # OSM yolları -> ara/yol/osm.npz
+.venv/bin/python araclar/13_yol_oku.py demiryolu
+.venv/bin/python araclar/16_yol_uydu.py      # OSM'de olmayan Microsoft yolları -> ara/yol/ms.npz
+.venv/bin/python araclar/14_yol_uzak.py osm ms   # yola uzaklık
+.venv/bin/python araclar/15_yol_karo.py osm ms   # site/varlik/y/
 .venv/bin/python araclar/12_liste.py         # ilçe skorunun bileşenleri, site/veri/ilceler.csv ve .geojson
 node araclar/cek.mjs 'kapak|sinema=2.3|1200|630'
 .venv/bin/python araclar/4_kapak.py        # paylaşım görseli, boyut dökümü
 ```
 
-Sayfanın elle yazılan kaynağı `site/index.html` ile `site/varlik/` içindeki `harita.js` (veri, kamera, arayüz), `golge.js` (arazi gölgelendiricisi), `hava.js` (ışık ve pus), `agac.js` (orman), `bitki.js` (ağaç, kaya ve ot modelleri, tür kuralı), `yangin.js` (yangın sırası, yanık alan), `sinama.js` ve `stil.css`'tir. Ara çıktılar `ara/v2/` içindedir (yaklaşık 1 GB, silinebilir).
+Sayfanın elle yazılan kaynağı `site/index.html` ile `site/varlik/` içindeki `harita.js` (veri, kamera, arayüz), `golge.js` (arazi gölgelendiricisi), `hava.js` (ışık ve pus), `agac.js` (orman), `bitki.js` (ağaç, kaya ve ot modelleri, tür kuralı), `yangin.js` (yangın sırası, yanık alan), `yol.js` (yollar ve yola uzaklık), `sinama.js` ve `stil.css`'tir. Ara çıktılar `ara/v2/` içindedir (yaklaşık 1 GB, silinebilir).
 
 ## Kullanım
 
@@ -144,7 +160,7 @@ Sayfanın elle yazılan kaynağı `site/index.html` ile `site/varlik/` içindeki
 - Yıllar tek tek açılıp kapanır, birden çok yıl seçilebilir. "Uydu" risk rengini kaldırır, "Risk" geri açar.
 - Telefonda bilgi alttan gelir: kapalı, yarım, tam. Dikey ekranda genel bakış batıdan doğuya döner; yön, ülkeyi ekrana en büyük sığdıran açıdan seçilir.
 - Yıl: tek seçim ya da "Tümü" (altı yıl birikerek). Zaman çizelgesi (`yangin.js`, `arayuz`) o güne kadar görülen nokta sayısını gösterir ve sürüklenir. Bölge seçiliyken film o bölgenin noktalarına göre yavaşlar, risk rengi kalkar ki yanan yer görünsün; "Risk" geri açar. Birden çok yıl yazan eski adresler "Tümü"nü açar.
-- Adres: `#il=Muğla&ilce=Marmaris`, `#yangin=2021` (`2021,2025` veya `tum`), `#bak=boylam,enlem,uzaklık_km,yön,eğim`, `#uydu`, `#yontem`. Eğimde 0 tepeden bakıştır. Seçim tarayıcı geçmişine yazılır; yıl ve katman yeni kayıt açmaz ve geri tuşuyla değişmez.
+- Adres: `#il=Muğla&ilce=Marmaris`, `#yangin=2021` (`2021,2025` veya `tum`), `#bak=boylam,enlem,uzaklık_km,yön,eğim`, `#uydu`, `#yollar`, `#yontem`. Eğimde 0 tepeden bakıştır. Seçim tarayıcı geçmişine yazılır; yıl ve katman yeni kayıt açmaz ve geri tuşuyla değişmez.
 - Geliştirme: `#en=390&boy=844&dokun` telefon düzeni, `#alan=yarim`, `#ara=ke`, `#azhareket`, `#webglyok`, `#olcum`. Sınamalar: `#sinama=hareket`, `secim`, `ilce`, `arama`, `gecmis`, `mobil`, `duzen`, `sinema`. `node araclar/sina.mjs 'duzen&dokun|390|844' hareket ...` sınamaları sırayla çalıştırır. Düzen sınaması şu boylarda denenmelidir: 1600x900, 1440x900 ve `&dokun` ile 390x844, 360x640, 768x1024, 1024x768, 1280x720, 667x375, 740x360, 800x360, 844x390. `node araclar/cek.mjs 'ad|adres|en|boy|piksel oranı|js' ...` gerçek zamanlı ekran görüntüsü alır; inen veriyi, açılış süresini ve konsolu yazar (`-d klasör` başka bir sürümü açar). Birkaç adresi birden çekmek için `araclar/toplu.py 'ad|hash|en|boy' ...`. `araclar/olc_goruntu.py ad ad:kiyas` görüntünün parlaklığını, koyu ve yanmış payını, keskinliğini ve iki görüntünün renk farkını ölçer; `araclar/yanyana.py çıktı genişlik sütun ad ...` görüntüleri yan yana dizer.
 
 ## Video
@@ -160,4 +176,4 @@ Hazır kayıtçı: `node araclar/sinema.mjs kayit klasör` (900 JPEG kare) ya da
 
 ## Kaynaklar
 
-NASA FIRMS (VIIRS NOAA-20; skorda S-NPP), Copernicus Sentinel-2 bileşik görüntüsü ve ESA WorldCover 2021 (ikisi de değiştirilmiş Copernicus Sentinel verisi içerir), WorldClim 2.1, AWS Terrain Tiles (Terrarium, z9, z11 ve z12), geoBoundaries (il ve ülke sınırı), ilçe sınırları geoBoundaries üzerinden © OpenStreetMap katkıcıları (ODbL), three.js (MIT), Plus Jakarta Sans.
+NASA FIRMS (VIIRS NOAA-20; skorda S-NPP), Copernicus Sentinel-2 bileşik görüntüsü ve ESA WorldCover 2021 (ikisi de değiştirilmiş Copernicus Sentinel verisi içerir), WorldClim 2.1, AWS Terrain Tiles (Terrarium, z9, z11 ve z12), geoBoundaries (il ve ülke sınırı), ilçe sınırları geoBoundaries üzerinden © OpenStreetMap katkıcıları (ODbL), yollar © OpenStreetMap katkıcıları ve Microsoft RoadDetections (ODbL), three.js (MIT), Plus Jakarta Sans.

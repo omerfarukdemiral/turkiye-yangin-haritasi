@@ -48,7 +48,7 @@ noscript{display:block;padding:0 var(--k) 40px}
   header{padding-top:8px}
   main{padding-top:24px}
   h1{font-size:34px}
-  .genis{display:none}
+  .genis,.yol{display:none}
   tbody th{padding:8px 8px 8px 0;line-height:1.35}
   tbody th a{display:inline-block}
   tbody th small{display:block;font-size:13px;color:var(--son)}

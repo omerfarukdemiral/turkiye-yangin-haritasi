@@ -1,4 +1,4 @@
-"""12. adım: ilçe skorunun bileşenleri ve indirilebilir ilçe tablosu. 5. ve 10. adımdan sonra çalışır, yeniden çalıştırmak güvenlidir.
+"""12. adım: ilçe skorunun bileşenleri ve indirilebilir ilçe tablosu. 5., 10. ve 15. adımdan sonra çalışır, yeniden çalıştırmak güvenlidir.
 varlik/ilce.json'a bilesen ve katki ekler (il ile aynı tanım: skor/1_risk.py); veri/ilceler.csv ve veri/ilceler.geojson yazar.
 Skoru değiştirmez: bileşenlerden kurulan skorun yayımlanan skorla aynı olduğunu denetler."""
 import csv, gzip
@@ -25,11 +25,13 @@ for i, x in enumerate(L):
 json.dump(J, open(VAR / "ilce.json", "w"), ensure_ascii=False, separators=(",", ":"))
 
 # ---------------------------------------------------------------- tablo
+YOL = json.load(open(VAR / "y/ilce.json"))["ilceler"]                    # riskli (skor 40+) ormanın haritalı yola uzaklığı
 CIK = SITE / "veri"; CIK.mkdir(exist_ok=True); YIL = range(2021, 2027)
-AL = ["sira", "il", "plaka", "ilce", "skor", "il_ici_sira", "orman_cali_yuzde", "gecmis_yangin", "yaz_iklimi", "egim", *(f"nokta_{y}" for y in YIL), "nokta_toplam", "alan_km2"]
+AL = ["sira", "il", "plaka", "ilce", "skor", "il_ici_sira", "orman_cali_yuzde", "gecmis_yangin", "yaz_iklimi", "egim", *(f"nokta_{y}" for y in YIL), "nokta_toplam", "alan_km2", "riskli_orman_km2", "riskli_orman_yola_ort_m", "riskli_orman_yola_1km_uzak_yuzde"]
 def satir(x):
-    b = x["bilesen"] or [None] * 4
-    return [x["trSira"], PLAKA[x["il"] - 1], x["il"], x["ad"], x["skor"], x["sira"], b[1], b[0], b[2], b[3], *x["nokta"], sum(x["nokta"]), x["alan"]]
+    q = YOL[x["_i"]]; q = q if q and q["riskli"] else None; b = x["bilesen"] or [None] * 4
+    return [x["trSira"], PLAKA[x["il"] - 1], x["il"], x["ad"], x["skor"], x["sira"], b[1], b[0], b[2], b[3], *x["nokta"], sum(x["nokta"]), x["alan"], *((q["km2"], q["ort"], q["pay"][2]) if q else (None,) * 3)]
+for i, x in enumerate(L): x["_i"] = i                               # ilce.json yazıldı, buradan sonrası tablo içindir
 sirali = sorted(range(N), key=lambda i: (L[i]["trSira"] or 9999, L[i]["il"], L[i]["ad"]))
 with open(CIK / "ilceler.csv", "w", encoding="utf-8-sig", newline="") as d:      # BOM: Excel Türkçe karakteri doğru açsın
     y = csv.writer(d, lineterminator="\n"); y.writerow(AL); y.writerows([["" if v is None else v for v in satir(L[i])] for i in sirali])

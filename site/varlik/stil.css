@@ -54,6 +54,9 @@ body:not(.hazir) :is(#zum,#sag,#alt,#ust,#ipucu,#bilgi,#etiketler){visibility:hi
 #serit{display:block;height:3px;transition:opacity .3s}
 #skala>span{display:flex;justify-content:space-between;font-size:13px;color:var(--iki);padding-bottom:7px}
 .uydu #skala{visibility:hidden}
+#yolm{font-weight:500;color:var(--bas)}
+.yk{display:inline-block;margin-right:14px;white-space:nowrap}
+.yk::before{content:"";display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:4px;background:var(--r)}
 body:not(.sinema) :is(#alt,#sag,#yol){text-shadow:0 0 3px #000,0 0 8px #000c}
 #uyari{margin-top:10px;font-size:13px;color:var(--iki)}
 #temsil{width:max-content;max-width:min(420px,calc(100vw - 36px));font-size:13px;color:var(--iki)}

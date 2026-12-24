@@ -11,7 +11,7 @@ function yaz() {
     const x = a[sirala], y = b[sirala]; if (x === null || y === null) return (x === null) - (y === null) || a.no - b.no;   // skorsuz ilçe iki yönde de sonda
     return (METIN.has(sirala) ? x.localeCompare(y, 'tr') : x - y) * yon || a.no - b.no;
   });
-  $('govde').innerHTML = l.map(x => `<tr><td>${x.sira ?? ''}</td><th scope="row"><a href="./#il=${encodeURIComponent(x.il)}&ilce=${encodeURIComponent(x.ilce)}">${x.ad}</a><small>${x.il}</small></th><td class="genis">${x.il}</td><td class="s">${x.skor === null ? '<span class="yok">yok</span>' : Math.round(x.skor)}</td><td class="s">${x.orman_cali_yuzde === null ? '' : '%' + x.orman_cali_yuzde}</td><td class="s">${sayi(x.nokta_toplam)}</td></tr>`).join('');
+  $('govde').innerHTML = l.map(x => `<tr><td>${x.sira ?? ''}</td><th scope="row"><a href="./#il=${encodeURIComponent(x.il)}&ilce=${encodeURIComponent(x.ilce)}">${x.ad}</a><small>${x.il}</small></th><td class="genis">${x.il}</td><td class="s">${x.skor === null ? '<span class="yok">yok</span>' : Math.round(x.skor)}</td><td class="s">${x.orman_cali_yuzde === null ? '' : '%' + x.orman_cali_yuzde}</td><td class="s yol">${x.riskli_orman_yola_1km_uzak_yuzde === null ? '' : '%' + Math.round(x.riskli_orman_yola_1km_uzak_yuzde)}</td><td class="s">${sayi(x.nokta_toplam)}</td></tr>`).join('');
   $('say').textContent = l.length ? `${sayi(l.length)} ilçe` : 'Bu adla bir il ya da ilçe yok';
   for (const t of document.querySelectorAll('th[data-a]')) if (t.dataset.a === sirala) t.setAttribute('aria-sort', yon > 0 ? 'ascending' : 'descending'); else t.removeAttribute('aria-sort');
 }

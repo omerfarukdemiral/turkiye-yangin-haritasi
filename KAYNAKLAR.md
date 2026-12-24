@@ -9,13 +9,15 @@ Repodaki veri dosyaları aşağıdaki kaynaklardan işlenerek üretildi. Ham ver
 | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), z9, z11, z12 | Yükseklik, deniz derinliği | Kaynak bazında atıf: [Tilezen Joerd](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 | [geoBoundaries](https://www.geoboundaries.org/) ADM1 | İl ve ülke sınırı | geoBoundaries gbOpen, CC BY 4.0 |
 | geoBoundaries ADM2, © OpenStreetMap katkıcıları | İlçe sınırları (`ilce.json`, `ilce.bin`, `site/veri/ilceler.geojson`) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıcıları, [Geofabrik](https://download.geofabrik.de/europe/turkey.html) Türkiye dosyası | Yollar (`site/varlik/y/`), tablodaki yol sütunları | ODbL 1.0 |
+| [Microsoft RoadDetections](https://github.com/microsoft/RoadDetections), Nisan 2025, Western Asia | OpenStreetMap'te olmayan yollar (`site/varlik/y/`, sınıf 5), tablodaki yol sütunları | ODbL 1.0 |
 | [WorldClim 2.1](https://www.worldclim.org/) | Skorun iklim bileşeni | Ticari kullanım ve yeniden dağıtım izne bağlıdır. İklim verisi repoda yoktur, yalnız ondan hesaplanan skor vardır |
 | [three.js](https://threejs.org/) r188 | Çizim | MIT, `site/varlik/three/LICENSE` |
 | [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) | Yazı tipi | SIL Open Font License 1.1 |
 
 Zemin renginin kaynağı [ESA WorldCover S2 RGBNIR](https://registry.opendata.aws/esa-worldcover-vito-composites/) karolarıdır.
 
-`site/veri/` içindeki tabloların sınırları ODbL'dir. Skor ve `yaz_iklimi` sütunları WorldClim'den türetildi; ticari kullanımda WorldClim koşullarına bakın. Tabloyu kullanırken `yangin.ofd.works` adresini ve yukarıdaki kaynakları yazmanız yeterli.
+`site/varlik/y/` klasörü ve `yollar-1` sürümündeki `y.tar`, iki ODbL kaynağından türetildi ve ODbL 1.0 ile sunulur. `site/veri/` içindeki tabloların sınırları ve yol sütunları ODbL'dir. Skor ve `yaz_iklimi` sütunları WorldClim'den türetildi; ticari kullanımda WorldClim koşullarına bakın. Tabloyu kullanırken `yangin.ofd.works` adresini ve yukarıdaki kaynakları yazmanız yeterli.
 
 ## Ham veriyi yerleştirme
 
@@ -30,4 +32,6 @@ Betikler ham veriyi `veri/` altında arar. Yalnız z12 yükseklik karolarının 
 | `veri/uydu40/`, `veri/uydu20/` | Aynı bileşim, yaklaşık 40 ve 20 m, 1 derecelik karolar |
 | `veri/yukseklik9/`, `yukseklik11/`, `yukseklik12/` | Terrarium PNG karoları, `{z}_{x}_{y}.png` |
 | `veri/iklim/tmax.zip`, `prec.zip` | WorldClim 2.1, 10 dakika |
+| `veri/osm/turkey-latest.osm.pbf` | Geofabrik, 658 MB |
+| `veri/msyol/Western_Asia.zip` | Microsoft RoadDetections, 775 MB, açılmadan |
 | `veri/sinir/iller.geojson`, `veri/ilce/ilceler.geojson` | geoBoundaries TUR ADM1 ve ADM2 |
