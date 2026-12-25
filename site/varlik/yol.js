@@ -27,7 +27,8 @@ vec3 yolCiz(vec3 c,vec2 r,mat2 J,float uzak,float kat,float gor){
   bool ana=sn<1.5,koy=sn<2.5&&!ana,sok=sn>2.5&&sn<3.5,uy=sn>4.5;
   float me=uYolA.z,a=ana?1.:koy?1.-smoothstep(me*4.5,me*7.,uzak):sok?(1.-smoothstep(me*.30,me*.62,uzak))*.62:mix(1.,.62,smoothstep(me*.8,me*2.5,uzak))*(1.-smoothstep(me*3.6,me*6.,uzak));
   float en0=(ana?1.05:koy?.80:sok?.50:.62)*uYolPR*mix(1.,.70,smoothstep(20.,120.,uYolA.w))*mix(1.,.72,smoothstep(250.,900.,uYolA.w)),h=clamp((ana?.0045:koy?.0028:sok?.0022:.0018)/px,en0,6.*uYolPR);
-  vec3 y=ana?vec3(1.,.97,.90):koy?vec3(.96,.93,.86):sok?vec3(.80,.79,.77):uy?vec3(.46,.86,1.):vec3(.98,.83,.52);a*=uYolA.x*mix(.92,.62,smoothstep(1.2,4.,h/uYolPR));
+  vec3 y=ana?vec3(1.,.97,.90):koy?vec3(.96,.93,.86):sok?vec3(.80,.79,.77):uy?vec3(.46,.86,1.):vec3(.98,.83,.52);a*=(1.-smoothstep(uYolA.w*1.5+.5,uYolA.w*2.6+1.,uzak))*(1.-smoothstep(5.,12.,ayri/uYolPR));                                                  // yatık bakışta ufka yakın yerde ara dokunun bir noktası kilometreleri kaplar, çizgi dikey çubuğa döner
+  a*=uYolA.x*mix(.92,.62,smoothstep(1.2,4.,h/uYolPR));
   c=mix(c,c*.45,yolBant(en,h+1.1*uYolPR)*a*.75);return mix(c,y*kat,yolBant(en,h)*a);}
 `;
 /** Ağaç: yolun üstüne düşen ağaç dikilmez. p sahne yeri (km), dönen 0-1 */

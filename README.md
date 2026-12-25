@@ -49,6 +49,10 @@ araclar/karo_indir.sh y    # yalnız yollar
 
 Ekran görüntüsü ve sınama araçları macOS'ta Chrome yolunu varsayar. Python betikleri için `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
 
+## Ziyaret sayacı
+
+yangin.ofd.works, ziyaretleri ofd.works'teki kendi sayacıma yazar (`site/varlik/sayac.js`). Gönderilenler sayfa, gelinen adres ve sekmenin açık kaldığı süredir. Ülke ve cihaz türü istekten çıkarılır. Çerez yok, IP saklanmaz. Seçilen il, ilçe ve arama gönderilmez. Sayılmamak için `yangin.ofd.works/?sayma=0` adresini bir kez aç. Yerelde ve kopyalarda sayaç çalışmaz.
+
 ## Skorun gücü
 
 Skor 2021-2024 ile kuruldu, 2025 ve 2026 ile sınandı. En riskli %10'luk alan, 2025 noktalarının %64'ünü, 2026 noktalarının %90'ını içeriyor. Yalnız ormanlık alana bakınca bu oranlar %31 ve %33'e iniyor: orman içinde ayırt etme gücü orta düzeydedir.

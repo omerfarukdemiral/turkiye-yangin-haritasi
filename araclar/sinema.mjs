@@ -1,10 +1,10 @@
 // Sinema turunu kare kare çeker (window.sinema). Tek Chrome açar, kare(t) sözü çözülünce ekran görüntüsü alır.
 //   node araclar/sinema.mjs kare  önek 1.5,13,20 [en] [boy] [piksel oranı]      goruntuler/önek-1.5.png ...
-//   node araclar/sinema.mjs kayit klasör [en] [boy] [piksel oranı] [kare/sn]    klasör/0000.jpg ... (JPEG, kalite 95)
+//   node araclar/sinema.mjs kayit klasör [en] [boy] [piksel oranı] [kare/sn] [ilk kare] [son kare]    klasör/0000.jpg ... (JPEG, kalite 95)
 // Sonra: ffmpeg -framerate 30 -i klasör/%04d.jpg -c:v libx264 -crf 16 -pix_fmt yuv420p cikti.mp4
 import { mkdirSync } from 'node:fs';
 import { spawn } from 'node:child_process'; import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join, resolve } from 'node:path';
-const [tur, ad, ...kal] = process.argv.slice(2), ts = tur === 'kare' ? kal.shift() : '', [en = 1600, boy = 900, pr = 1, fps = 30] = kal; if (!['kare', 'kayit'].includes(tur) || !ad || (tur === 'kare' && !ts)) { console.error('kullanım dosyanın başında'); process.exit(1); }
+const [tur, ad, ...kal] = process.argv.slice(2), ts = tur === 'kare' ? kal.shift() : '', [en = 1600, boy = 900, pr = 1, fps = 30, ilk = 0, son = 1e9] = kal; if (!['kare', 'kayit'].includes(tur) || !ad || (tur === 'kare' && !ts)) { console.error('kullanım dosyanın başında'); process.exit(1); }
 const kok = resolve('.'), port = 20000 + Math.floor(Math.random() * 20000), P = mkdtempSync(join(tmpdir(), 'sinema-')), bekle = ms => new Promise(r => setTimeout(r, ms));
 const sun = spawn('.venv/bin/python', ['-m', 'http.server', String(port), '--bind', '127.0.0.1', '-d', join(kok, 'site')], { stdio: 'ignore' }), kr = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--user-data-dir=${P}`, '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=metal', '--hide-scrollbars', `--remote-debugging-port=${port + 1}`, 'about:blank'], { stdio: 'ignore' });
 process.on('exit', () => { kr.kill(); sun.kill(); }); let hed; for (let i = 0; i < 60 && !hed; i++) { try { hed = (await (await fetch(`http://127.0.0.1:${port + 1}/json`)).json()).find(t => t.type === 'page'); } catch { /* */ } await bekle(200); }
@@ -17,6 +17,6 @@ console.log('hazır', await de(`new Promise((r,x)=>{const t=Date.now(),f=()=>{if
 const cek = async (t, yol, o) => { const a = Date.now(), r = await de(`sinema.kare(${t}).then(() => 1)`); if (r !== 1) throw new Error(`kare ${t}: ${r}`); const b = Date.now(), g = await gon('Page.captureScreenshot', o); writeFileSync(yol, Buffer.from(g.data, 'base64')); return [b - a, Date.now() - b, t]; };
 const L = [], t1 = Date.now();
 if (tur === 'kare') for (const t of ts.split(',')) L.push(await cek(+t, `goruntuler/${ad}-${t}.png`, { format: 'png' }));
-else { mkdirSync(ad, { recursive: true }); const n = Math.round(await de('sinema.sure') * fps); for (let i = 0; i < n; i++) L.push(await cek(i / fps, join(ad, String(i).padStart(4, '0') + '.jpg'), { format: 'jpeg', quality: 95 })); }
+else { mkdirSync(ad, { recursive: true }); const n = Math.round(await de('sinema.sure') * fps); for (let i = +ilk; i < Math.min(n, +son); i++) L.push(await cek(i / fps, join(ad, String(i).padStart(4, '0') + '.jpg'), { format: 'jpeg', quality: 95 })); }
 const p = (k, q) => { const l = L.map(v => v[k]).sort((x, y) => x - y); return l[Math.min(l.length - 1, Math.floor(l.length * q))]; }; console.log(`${L.length} kare, ${((Date.now() - t1) / 1000).toFixed(1)} sn. kare(t) ms ortanca ${p(0, .5)}, p95 ${p(0, .95)}, en çok ${p(0, 1)}; ekran görüntüsü ms ortanca ${p(1, .5)}, p95 ${p(1, .95)}, en çok ${p(1, 1)}`);
-for (const k of kon.slice(0, 30)) console.log('  ' + k); ws.close(); kr.kill(); sun.kill(); await bekle(300); rmSync(P, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); process.exit(0);
+for (const k of kon.slice(0, 30)) console.log('  ' + k); ws.close(); kr.kill(); sun.kill(); await bekle(300); try { rmSync(P, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* geçici klasör sonra da silinir, kayıt tamam */ } process.exit(0);

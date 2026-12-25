@@ -675,8 +675,8 @@ function akisOlc(t, ara) {
 }
 function dongu(t) { requestAnimationFrame(dongu); if (!elle) { akisOlc(t, t - onceki); adimla(t); } }
 const yolG = { c: 0, u: 0 };                                        // çizilen çizgi ve uzaklık rengi; ülke görünümünde çizgiler geri çekilir ki risk rengi önde kalsın
-function yolCiz() {                                                // Risk görünümünde yol, yaklaşınca belirir; Yollar görünümünde her uzaklıkta
-  const c = sinemada ? 0 : yolG.c * (acik.size ? .7 : 1) * kar(1, .3, yum(.35, 1.6, 2 * K.d * Math.tan(15 * RAD) * kamera.aspect / sahneEl.clientWidth)); if (c > .004 && !YL.dizin()) yolIste(); YL.kare(c, sinemada ? 0 : yolG.u, K, tabanY(K), kamera, sahneEl.clientWidth, sahneEl.clientHeight, kesitte);
+function yolCiz(k = K) {                                                // Risk görünümünde yol, yaklaşınca belirir; Yollar görünümünde her uzaklıkta
+  const c = yolG.c * (acik.size ? .7 : 1) * kar(1, .3, yum(.35, 1.6, 2 * k.d * Math.tan(15 * RAD) * kamera.aspect / sahneEl.clientWidth)); if (c > .004 && !YL.dizin()) yolIste(); YL.kare(c, yolG.u, k, tabanY(k), kamera, sahneEl.clientWidth, sahneEl.clientHeight, kesitte);
 }
 function adimla(t) {
   saat = t; const dt = kis((t - onceki) / 1000, .001, .1); onceki = t; if (sinemada) return;
@@ -692,15 +692,14 @@ function adimla(t) {
 
 /* ------------------------------------------------------------------ sinema: kare(t) yalnız t'ye bağlıdır */
 const bak = (lo, la, d, az, eg) => ({ x: X(lo), z: Z(la), d, az, eg });
-const SURE = 28, ORMAN_YER = [28.1312, 36.8002];
+const SURE = 26, ORMAN_YER = [28.325, 36.878];
 /* duraklar: [saniye, bakış]. Aradaki yol, yakınlaşma ve kaymayı birlikte en kısa tutan eğridir (van Wijk ve Nuij, 2003); köşeler zamanda yumuşatılır. */
 const yolKare = () => { const e = evSinema(); if (kamera.aspect > 1) e.z += 95; const k = Math.max(1, 1.78 / kamera.aspect), b = (lo, la, d, az, eg) => bak(lo, la, d * (d < 2 ? Math.min(k, 1.5) : k), az, eg); return [
-  [0, b(28.16, 36.80, 47, -14, 55)], [5.8, b(28.145, 36.785, 36, 10, 58)],
-  [9.2, { ...e, d: e.d * 1.0, az: -1 }], [11, { ...e, d: e.d * .985, az: 0 }],
-  [13, b(28.22, 37.06, 330, 2, 42)], [14.4, b(28.24, 37.02, 296, 1, 44)],
-  [16.4, b(28.16, 36.80, 60, -8, 54)],
-  [19.4, b(ORMAN_YER[0], ORMAN_YER[1], .62, 64, 66)], [22, b(ORMAN_YER[0] + .0018, ORMAN_YER[1] + .0006, .24, 78, 66)],
-  [25.6, { ...e, d: e.d * .985, az: 0 }], [SURE, { ...e, az: 0 }]]; };
+  [0, b(31.52, 36.96, 58, -30, 60)], [1.7, b(31.46, 36.95, 92, -22, 58)], [4.8, { ...e, d: e.d * .97, az: -2 }], [7.3, { ...e, d: e.d * .94, az: 0 }],
+  [9.2, b(28.15, 36.98, 335, -3, 42)], [11.4, b(28.2, 36.98, 290, 5, 45)],
+  [13, b(28.60, 37.0, 60, -14, 56)], [16.3, b(28.58, 37.01, 43, -34, 60)],
+  [18.3, b(28.318, 36.881, 1.5, 100, 73)], [21.4, b(28.3255, 36.8842, .5, 100, 72)],
+  [23.6, { ...e, d: e.d * .97, az: 0 }], [SURE, { ...e, d: e.d * .94, az: 0 }]]; };
 function sinemaBacak(a, b, R1 = 1.25) {                                      // iki durak arası; f 0-1, algılanan hız sabit. R1 küçükse yay alçaktan geçer
   const w0 = a.d * .95, w1 = b.d * .95, u1 = Math.hypot(b.x - a.x, b.z - a.z), kars = f => ({ az: a.az + acifark(a.az, b.az) * f, eg: kar(a.eg, b.eg, f) });
   if (u1 < Math.min(w0, w1) * 1e-3) return f => ({ x: kar(a.x, b.x, f), z: kar(a.z, b.z, f), d: Math.exp(kar(Math.log(a.d), Math.log(b.d), f)), ...kars(f) });
@@ -715,21 +714,21 @@ function sinemaDurum(t) {
   for (let i = 1; i < N; i++) { const q = i / N * 2 - 1, w = 1 + Math.cos(Math.PI * q), s = ham(t + q * YARI), v = w / (s.d * s.d); W += w; V_ += v; x += s.x * v; z += s.z * v; d += Math.log(s.d) * w; az += s.az * w; eg += s.eg * w; }
   return { x: x / V_, z: z / V_, d: Math.exp(d / W), az: az / W, eg: eg / W };
 }
-/* yazılar: [baş, son, büyük, küçük]; -1 ve 31, ilk ve son karede yazının tam görünmesi içindir */
-const FILM_BAS = -.7; let film = null;
+/* yazılar: [baş, son, büyük, küçük, sınıf]; ilk ve son yazı -1 ve 31 ile ilk ve son karede tam görünür */
+const FILM_NOKTA = 4.1; let film = null;                          // altı yılın noktaları bu saniyede biter
+const filmAn = t => film.bas + (film.bit - film.bas) * kis(t / FILM_NOKTA, 0, 1) ** 1.6;
 function sinemaMetin(t) {
-  const { mugla, marmaris, n, bas } = film, ilc = ILCE.reduce((a, c) => a + (c.skor !== null), 0), L = [
-    [-1, 2.3, 'Marmaris, 2021', 'Uydunun gördüğü yangın noktaları, gün gün'],
-    [2.6, 6.4],
-    [7.7, 11, '81 il, 973 ilçe', 'Kırmızı yerlerde göreli yangın riski daha yüksek'],
-    [11.7, 14.3, mugla.ad, `81 il içinde ${mugla.sira}. sırada, skor ${sayi(mugla.skor)}`],
-    [14.7, 17, marmaris.ad, `${ilc} ilçe içinde ${marmaris.trSira}. sırada, skor ${sayi(marmaris.skor)}`],
-    [18.2, 22, 'Marmaris', 'Ağaçlar, zemin dokusu ve yanık alan temsilîdir'],
-    [22.8, 25.7, '2025 ve 2026 verisiyle karşılaştırma', `Yangın noktalarının 2025'te %${Math.round(V.dog.n20.sinama['2025'].turkiye.pay10)}'ü, 2026'da %${Math.round(V.dog.n20.sinama['2026'].turkiye.pay10)}'ı en riskli %10'luk alanda`],
-    [26, 31, 'yangin.ofd.works', '81 il ve 973 ilçe, 2021-2026']];
-  const a = L.find(q => t >= q[0] && t <= q[1]); if (!a) return ['', '', 0, 0]; const g = yum(a[0], a[0] + .55, t), c = 1 - yum(a[1] - .4, a[1], t);
-  if (!a[2]) { const v = bas + t - FILM_BAS, q = Y.tarih(Math.min(v, film.son)); let k = 0; for (const s of n) if (s <= v) k++; a[2] = `${q.tamGun} ${q.ay} ${q.yil}`; a[3] = `Marmaris. Uydunun 2021'de gördüğü yangın noktası: ${sayi(k)}`; }
-  return [a[2], a[3], Math.min(g, c), (1 - g) * 14];
+  const m = film.mugla, c = (r, a) => `<i style="--r:${r}">${a}</i>`, L = [
+    [-1, 4.8],
+    [5.1, 8.5, 'Yüksek riskli yerler kırmızı', 'Göreli skor. Resmî tahmin değildir.'],
+    [8.9, 12, m.ad, `81 il içinde ${m.sira}. sırada. Skoru 100 üzerinden ${sayi(m.skor)}.`],
+    [12.6, 14.5, 'Haritada artık yollar da var', c('#fff7e6', 'Yol') + c('#fad485', 'Orman yolu') + c('#75dbff', 'Uydu görüntüsünden çıkarılan yol')],
+    [14.7, 16.9, 'Yola uzak ormanlar mor', 'Riskli ormanın en yakın yola 1 km\'den uzak kısımları'],
+    [18.1, 21.6, 'Marmaris', 'Zemin uydu görüntüsü. Tek tek ağaçların yeri temsilî.'],
+    [22.6, 31, 'yangin.ofd.works', '81 il ve 973 ilçe. Kodu ve verisi açık.']];
+  const a = L.find(q => t >= q[0] && t <= q[1]); if (!a) return ['', '', 0, 0, 0, '']; const son = 1 - yum(a[1] - .3, a[1], t);
+  if (!a[2]) { const v = filmAn(t); let k = 0; for (const s of film.n) if (s <= v) k++; a[2] = sayi(k); a[3] = `Uydunun gördüğü orman yangını noktası, ${(y => y > 2021 ? `2021-${y}` : y)(Y.tarih(Math.min(v, film.bit - .01)).yil)}`; a[4] = 'sayac'; }
+  return [a[2], a[3], yum(a[0], a[0] + .5, t), yum(a[0] + .14, a[0] + .64, t), son, a[4] || ''];
 }
 function sinemaAc() {
   if (sinemada) return; sinemada = true; ucus = hiz = null; bolgeSec(null, null, { git: false, yaz: false }); yontem(false); listeKapat(); kayX = kayY = 0; $('temsil').hidden = true; document.body.classList.add('sinema'); boyut();
@@ -744,8 +743,9 @@ async function sinemaHazir() {
   if (!film) {
     while (inen) await new Promise(r => setTimeout(r, 10)); for (const c of HUCRE) for (const k of ['a', 'b', 'y_']) if (c[k] === 2) birak(c, k); for (const t of [...KARO.values()]) birakInce(t); orman?.bosalt();   // önceden gezilmişse o karolar turun görüntüsünü değiştirmesin
     const il = a => IL.find(p => p.ad === a), ilce = (i, a) => il(i).ilceler.find(c => c.ad === a), marmaris = ilce('Muğla', 'Marmaris'); film = { mugla: il('Muğla'), marmaris, kemer: ilce('Antalya', 'Kemer'), secim: -1 };
-    Y.sec([0], { oynat: false, zorla: true, sure: 13, suz: (lo, la) => { const x = lo - 25, y = 43 - la; return kutuda(marmaris, x, y) && (ilceAt(x, y) || marmaris) === marmaris; } }); Y.aralik(['2021-07-28', '2021-08-03']); sahneEl.append($('oynat')); film.bas = Y.anAt('2021-07-28');     // filmin hızı Marmaris'te görülen noktalara göre
-    const g = Y.korlar.geometry.attributes, p = g.yer.array, b = g.bil.array; film.n = []; for (let i = 0; i < b.length / 3; i++) if (b[i * 3] === 0 && kutuda(marmaris, p[i * 4], p[i * 4 + 1]) && (ilceAt(p[i * 4], p[i * 4 + 1]) || marmaris) === marmaris) film.n.push(b[i * 3 + 1]); film.son = film.n.reduce((a, b) => Math.max(a, b), 0);   // tarih, ilçedeki son noktanın gününde durur
+    Y.sec([0, 1, 2, 3, 4, 5], { oynat: false, zorla: true, sure: 13 }); film.bas = Y.anAt('2021-08-01') + .12; film.bit = Y.sure;      // ilk karede yanan yer olsun diye 1 Ağustos 2021'den başlar
+    const g = Y.korlar.geometry.attributes, b = g.bil.array; film.n = []; for (let i = 0; i < b.length / 3; i++) if (b[i * 3 + 1] > -50) film.n.push(b[i * 3 + 1]);
+    await YL.hazirla();
   }
   let n = 0; for (let tur = 0; tur < 8; tur++) {                   // inen yükseklik kamerayı biraz oynatır: yeni karo istenmeyene kadar yinele
     const ist = new Map(); for (let t = 0; t <= SURE + 1e-6; t += tur ? 1 / 30 : 1 / 6) { kur(sinemaDurum(t)); for (const [c, k] of sinemaIste()) ist.set(c.ad + k, [c, k]); } if (!ist.size) { if (tur) break; continue; } n += ist.size; await sinemaKaro([...ist.values()]);
@@ -755,10 +755,11 @@ async function sinemaHazir() {
 }
 function sinemaCiz(t) {
   const ac = (a, b, c, d_) => yum(a, b, t) * (1 - yum(c, d_, t)); sinemaSec(0);
-  U.uRiskA.value = yum(7.2, 9.2, t); U.uGece.value = (1 - yum(6.6, 8.6, t)) * .82 + ac(16.4, 17.4, 21.8, 23.2) * .18; U.uYil.value = [1 - yum(7, 8.4, t) + ac(16.6, 17.6, 22.6, 24), 0, 0, 0, 0, 0]; Y.kare(film.bas + Math.max(0, t - FILM_BAS));
-  const mu = ac(11.3, 12.3, 18, 19.2); U.uSecA.value = mu; U.uSecB.value = yum(14.4, 15.4, t); U.uCz.value.set(0, ac(12.6, 13.6, 16.4, 17.6), mu, 0);
-  const s = sinemaDurum(t); kur(s); if (t > 21.8 && t < 25.4) U.uRiskY.value = kar(RISK_YAKIN, 1, yum(22.6, 24.8, t)); const eksik = sinemaIste(); sinirCiz(s); yolCiz(); ciz(true);
-  const [b, k, o, y] = sinemaMetin(t), e = $('altyazi'); if (e.firstChild?.textContent !== b || e.lastChild?.textContent !== k) e.innerHTML = `<b>${b}</b><span>${k}</span>`; e.classList.toggle('zamanli', t < 7); e.style.opacity = o; e.style.transform = `translateY(${y.toFixed(2)}px)`; $('oynat').style.opacity = 1 - yum(6.2, 6.8, t); $('skala').style.opacity = yum(7.4, 9, t) * yum(.45, .85, U.uRiskY.value); return eksik;      // yakın planda çubuk etiketleriyle birlikte kalkar
+  U.uRiskA.value = yum(4.7, 6.4, t); U.uGece.value = (1 - yum(4.5, 6, t)) * .86; U.uYil.value = Array(6).fill(2.1 * (1 - yum(4.8, 6.2, t))); Y.kare(filmAn(t));
+  const mu = ac(8.7, 9.6, 12.2, 12.9); U.uSecA.value = mu; U.uSecB.value = 0; U.uCz.value.set(0, mu * .8, mu, 0); yolG.c = ac(12.3, 13.5, 22, 23); yolG.u = ac(14.4, 15.2, 21.8, 22.6);
+  const s = sinemaDurum(t); kur(s); U.uPoz.value *= 1 - .45 * (1 - yum(4.5, 6, t)); const eksik = sinemaIste(); sinirCiz(s); yolCiz(s); ciz(true);
+  const [b, k, g1, g2, o, sn] = sinemaMetin(t), e = $('altyazi'), m = `<b><u>${b}</u></b><span><u>${k}</u></span>`; if (sinemaCiz.m !== m) e.innerHTML = sinemaCiz.m = m; e.className = sn; e.style.opacity = o;
+  e.querySelectorAll('u').forEach((u_, i) => { u_.style.transform = `translateY(${((1 - (i ? g2 : g1)) * 112).toFixed(2)}%)`; }); $('imza').style.opacity = yum(22.8, 23.4, t); return eksik;
 }
 let sinemaSira = Promise.resolve(), sinemaSoz = null;
 const sinemaBoy = () => [sahneEl.clientWidth, sahneEl.clientHeight, PR].join();
@@ -768,7 +769,7 @@ window.sinema = {
   hazirla() { sinemaAc(); const b = sinemaBoy(); if (sinemaSoz?.b !== b) { const o = sinemaSoz?.s; sinemaSoz = { b, s: (o ? o.catch(() => { }) : Promise.resolve()).then(sinemaHazir) }; } return sinemaSoz.s; },
   /** t anını çizer. Söz, o karenin bütün karoları inip çizildikten sonra çözülür; okuma aynı görevde yapılabilir. Çağrılar sıraya girer. */
   kare(t) {
-    const is = async () => { await this.hazirla(); sonKare = t; for (let i = 0; i < 6; i++) { const l = sinemaCiz(t); if (!l.length) return; await sinemaKaro(l); Y.kotla(); } throw new Error('sinema: karo inmedi, t=' + t); };
+    const is = async () => { await this.hazirla(); sonKare = t; for (let i = 0; i < 80; i++) { const l = sinemaCiz(t); if (!l.length && YL.sakin()) return; if (l.length) { await sinemaKaro(l); Y.kotla(); } while (!YL.sakin()) await new Promise(r => setTimeout(r, 5)); } throw new Error('sinema: karo inmedi, t=' + t); };
     const s = sinemaSira.then(is); sinemaSira = s.catch(() => { }); return s;
   },
 };

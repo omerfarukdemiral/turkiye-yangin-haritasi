@@ -1,5 +1,14 @@
 # Değişiklikler
 
+## v1.3.1, 25 Aralık 2026
+
+Skor, sıralama ve yangın noktaları değişmedi.
+
+- Eğik bakışta uzaktaki yollar dikey çubuk gibi görünüyordu, düzeldi.
+- Mor renk yakın görünümde ağaçların üstünde kalmıyor.
+- Tanıtım filmi yenilendi (`araclar/sinema.mjs`).
+- yangin.ofd.works ziyaretleri çerezsiz sayılıyor. Ayrıntısı README'de.
+
 ## v1.3, 25 Aralık 2026
 
 Skor, sıralama ve yangın noktaları değişmedi.

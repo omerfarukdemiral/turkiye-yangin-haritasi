@@ -299,6 +299,6 @@ void main(){
   c*=secimKat(vG)*geceKat()*(1.-.74*sag);{float L=lum(c),f=max(L-.26,0.);c*=mix(1.,(L-f+f/(1.+1.5*f))/max(L,1e-4),uYakin*(1.-su));}c+=yanikIsik(yn,alb,vP.xz,ayak);
   vec2 e=min(vG,vec2(20.,8.)-vG);c=mix(DIS,c,smoothstep(.0,.75,e.x)*smoothstep(.47,.80,e.y)*smoothstep(150.,6.,uz));   // z9 yükseklik kapsamı 35,46-42,55 K
   gl_FragColor=vec4(ton(hvPus(c,vP,hvVadi(vVadi,vP)*(1.-su)*bizde*hvRiskPus(hr_),go))+isima(max(su*deniz,1.-bizde))+titre(),1.);
-  if(uYolA.x+uYolA.y>0.&&bizde>.02)gl_FragColor.rgb=yolCiz(gl_FragColor.rgb,vR.xz,mat2(dFdx(vR.xz),dFdy(vR.xz)),length(vP-uKam),secimKat(vG)*mix(1.,.62,uGece)*bizde,mix(.45,1.,uRiskY)*(1.-su));
+  if(uYolA.x+uYolA.y>0.&&bizde>.02)gl_FragColor.rgb=yolCiz(gl_FragColor.rgb,vR.xz,mat2(dFdx(vR.xz),dFdy(vR.xz)),length(vP-uKam),secimKat(vG)*mix(1.,.62,uGece)*bizde,smoothstep(.1,1.,uRiskY)*(1.-su));
   if(uCizgi>0.)gl_FragColor.rgb=sinirCiz(gl_FragColor.rgb,vP.xz,mat2(dFdx(vR.xz),dFdy(vR.xz)),length(vP-uKam),1.-smoothstep(4.,7.,kd));
 }`;

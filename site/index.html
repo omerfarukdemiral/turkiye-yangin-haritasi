@@ -72,5 +72,6 @@ const gl = location.hash.includes('webglyok') ? null : document.createElement('c
 if (!gl) de('Harita bu tarayıcıda açılamıyor, çünkü 3D çizim (WebGL 2) kapalı ya da desteklenmiyor. Tarayıcını güncelle, ayarlardan donanım hızlandırmayı aç ya da sayfayı başka bir tarayıcıda dene.');
 else { gl.getExtension('WEBGL_lose_context')?.loseContext(); import('./varlik/harita.js').catch(e => { console.error(e); de('Harita yüklenemedi. Bağlantını denetleyip sayfayı yenile.'); }); }
 </script>
+<script type="module" src="varlik/sayac.js"></script>
 </body>
 </html>
