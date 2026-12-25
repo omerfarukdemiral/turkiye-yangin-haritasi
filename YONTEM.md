@@ -49,7 +49,7 @@ Düzey 8 karolarının 576'sı deniz görmeyen hücrededir. Datça'nın batısı
 
 **Yanık alan.** Yalnız yıl seçiliyken, o yılın noktalarının çevresinde zemin koyulaşır, ağaçlar kararır ve seyrekleşir. Ölçülmüş yanık sınırı değildir.
 
-**Yollar.** Yalnız gösterilir, skora girmez. OpenStreetMap'ten araçla gidilebilen yollar alındı (ana yol, köy ve bağlantı yolu, sokak ve hizmet yolu, `track`); tünel, patika ve yaya yolu alınmadı. Microsoft RoadDetections'tan (Nisan 2025, görüntüden otomatik) yalnız OpenStreetMap yolundan 25 m'den uzak kalan ve en az 80 m süren parçalar eklendi, rayların 20 m yakını atıldı. Bu yaklaşık 208 bin km'dir, 15 bin km'si riskli ormandadır. Uzaklık, 58 x 74 m ızgarada düz çizgiyle ölçülür; arazi, engel, yolun durumu ve genişliği hesaba katılmaz, süre anlamına gelmez. "Riskli orman", skoru 40 ve üstü orman ve çalıdır (42.342 km²).
+**Yollar.** Yalnız gösterilir, skora girmez. Risk rengiyle aynı görünümdedir; ülke ölçeğinde soluklaşır. Riskli ormanda en yakın yola yaklaşık 1 km'den uzak yer mora boyanır. OpenStreetMap'ten araçla gidilebilen yollar alındı (ana yol, köy ve bağlantı yolu, sokak ve hizmet yolu, `track`); tünel, patika ve yaya yolu alınmadı. Microsoft RoadDetections'tan (Nisan 2025, görüntüden otomatik) yalnız OpenStreetMap yolundan 25 m'den uzak kalan ve en az 80 m süren parçalar eklendi, rayların 20 m yakını atıldı. Bu yaklaşık 208 bin km'dir, 15 bin km'si riskli ormandadır. Uzaklık, 58 x 74 m ızgarada düz çizgiyle ölçülür; arazi, engel, yolun durumu ve genişliği hesaba katılmaz, süre anlamına gelmez. "Riskli orman", skoru 40 ve üstü orman ve çalıdır (42.342 km²).
 
 | Riskli ormanın yola uzaklığı | Yalnız OpenStreetMap | İki kaynak |
 |---|---:|---:|
@@ -98,7 +98,7 @@ Denetim, başka bir uydu görüntüsünde (Esri) gözle yapıldı; örnek küç�
 
 | | Boyut |
 |---|---:|
-| Açılışta inen (sıkıştırmasız dosya boyutu, ilçeler dahil) | 9,4 MB |
+| Açılışta inen (sıkıştırmasız dosya boyutu, ilçeler dahil) | 11,5 MB |
 | Genel görünümden yakına uçuşun eklediği, masaüstü (1600x900; 5 yer, 0,85-30 km) | 2,7-6,6 MB, ortalama 4,5 |
 | Genel görünümden yakına uçuşun eklediği, telefon (390x844; aynı yerler) | 2,1-4,2 MB, ortalama 3,0 |
 | Tekerlekle ya da izleme yüzeyiyle genel görünümden 1 km'ye iniş, masaüstü (piksel oranı 1 ve 2) | 4,4-4,7 MB |
@@ -157,10 +157,10 @@ Sayfanın elle yazılan kaynağı `site/index.html` ile `site/varlik/` içindeki
 - Arama illeri ve ilçeleri birlikte bulur, Türkçe karakter gerekmez, "mugla mar" gibi iki parça da olur.
 - Tekerlek veya iki parmak yakınlaştırır, çift tık iki kat yaklaştırır, sürükleme kaydırır. Sağ tuşla ya da Shift ile sürüklemek döndürür ve eğer.
 - Klavye: oklar kaydırır, `+` ve `-` yakınlaştırır, Shift ile oklar döndürür, `0` başa döner. Kısayollar bir düğme odaktayken de çalışır; yazı kutusunda ve açık metinde çalışmaz.
-- Yıllar tek tek açılıp kapanır, birden çok yıl seçilebilir. "Uydu" risk rengini kaldırır, "Risk" geri açar.
+- Yıllar tek tek ya da "Tümü" ile açılır. Bölge seçiliyken yıl açılınca risk rengi kalkar, yıl kapanınca döner.
 - Telefonda bilgi alttan gelir: kapalı, yarım, tam. Dikey ekranda genel bakış batıdan doğuya döner; yön, ülkeyi ekrana en büyük sığdıran açıdan seçilir.
-- Yıl: tek seçim ya da "Tümü" (altı yıl birikerek). Zaman çizelgesi (`yangin.js`, `arayuz`) o güne kadar görülen nokta sayısını gösterir ve sürüklenir. Bölge seçiliyken film o bölgenin noktalarına göre yavaşlar, risk rengi kalkar ki yanan yer görünsün; "Risk" geri açar. Birden çok yıl yazan eski adresler "Tümü"nü açar.
-- Adres: `#il=Muğla&ilce=Marmaris`, `#yangin=2021` (`2021,2025` veya `tum`), `#bak=boylam,enlem,uzaklık_km,yön,eğim`, `#uydu`, `#yollar`, `#yontem`. Eğimde 0 tepeden bakıştır. Seçim tarayıcı geçmişine yazılır; yıl ve katman yeni kayıt açmaz ve geri tuşuyla değişmez.
+- Yıl: tek seçim ya da "Tümü" (altı yıl birikerek). Zaman çizelgesi (`yangin.js`, `arayuz`) o güne kadar görülen nokta sayısını gösterir ve sürüklenir. Bölge seçiliyken film o bölgenin noktalarına göre yavaşlar, risk rengi kalkar ki yanan yer görünsün. Birden çok yıl yazan eski adresler "Tümü"nü açar.
+- Adres: `#il=Muğla&ilce=Marmaris`, `#yangin=2021` (`2021,2025` veya `tum`), `#bak=boylam,enlem,uzaklık_km,yön,eğim`, `#yontem`. Eğimde 0 tepeden bakıştır. Seçim tarayıcı geçmişine yazılır; yıl yeni kayıt açmaz ve geri tuşuyla değişmez.
 - Geliştirme: `#en=390&boy=844&dokun` telefon düzeni, `#alan=yarim`, `#ara=ke`, `#azhareket`, `#webglyok`, `#olcum`. Sınamalar: `#sinama=hareket`, `secim`, `ilce`, `arama`, `gecmis`, `mobil`, `duzen`, `sinema`. `node araclar/sina.mjs 'duzen&dokun|390|844' hareket ...` sınamaları sırayla çalıştırır. Düzen sınaması şu boylarda denenmelidir: 1600x900, 1440x900 ve `&dokun` ile 390x844, 360x640, 768x1024, 1024x768, 1280x720, 667x375, 740x360, 800x360, 844x390. `node araclar/cek.mjs 'ad|adres|en|boy|piksel oranı|js' ...` gerçek zamanlı ekran görüntüsü alır; inen veriyi, açılış süresini ve konsolu yazar (`-d klasör` başka bir sürümü açar). Birkaç adresi birden çekmek için `araclar/toplu.py 'ad|hash|en|boy' ...`. `araclar/olc_goruntu.py ad ad:kiyas` görüntünün parlaklığını, koyu ve yanmış payını, keskinliğini ve iki görüntünün renk farkını ölçer; `araclar/yanyana.py çıktı genişlik sütun ad ...` görüntüleri yan yana dizer.
 
 ## Video

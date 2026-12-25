@@ -1,5 +1,14 @@
 # Değişiklikler
 
+## v1.3, 25 Aralık 2026
+
+Skor, sıralama ve yangın noktaları değişmedi.
+
+- Risk, yollar ve uydu tek görünümde birleşti, katman düğmeleri kalktı. Eski `#yollar` ve `#uydu` adresleri bu görünümü açar.
+- Riskli ormanda yola yaklaşık 1 km'den uzak yerler mor. Uzaklık renk skalası kalktı.
+- Bölge panelinde risk, yola uzaklık ve skorun bileşenleri birlikte. 500 m ve 2 km payları panelden çıktı.
+- Ülke görünümünde yollar soluk çizilir ki risk rengi önde kalsın.
+
 ## v1.2, 25 Aralık 2026
 
 Skor, sıralama ve yangın noktaları değişmedi. Yollar skora girmez.

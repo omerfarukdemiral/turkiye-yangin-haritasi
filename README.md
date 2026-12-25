@@ -15,7 +15,7 @@ Canlı: [yangin.ofd.works](https://yangin.ofd.works), düz liste: [yangin.ofd.wo
 - 81 il ve 973 ilçe. İllerin ve 937 ilçenin 0-100 arası skoru.
 - İlçe tablosu: [CSV](site/veri/ilceler.csv) ve sınırlarla birlikte [GeoJSON](site/veri/ilceler.geojson). Skorun dört bileşeni de içinde.
 - 2021-2026 arasında uydunun gördüğü 17.932 orman yangını noktası, gün gün oynatılabilir.
-- Yollar katmanı: araçla gidilebilen yollar ve riskli ormanın (skor 40 ve üstü) en yakın yola düz çizgi uzaklığı. Kaynağı OpenStreetMap ve Microsoft'un görüntüden çıkardığı yollar. **Yalnız gösterilir, skora girmez.**
+- Uydu zemini, risk rengi ve araçla gidilebilen yollar tek görünümde. Riskli ormanın (skor 40 ve üstü) en yakın yola düz çizgiyle yaklaşık 1 km'den uzak yerleri mor. Yolların kaynağı OpenStreetMap ve Microsoft'un görüntüden çıkardığı yollar. **Yollar yalnız gösterilir, skora girmez.**
 - Yaklaşık 30 metre aralıklı arazi ve bölgeye göre 14 bitki türünden kodla üretilen orman.
 - Ağaçların yeri, türü ve biçimi temsilîdir. Yalnız yoğunlukları uydu verisinden gelir.
 

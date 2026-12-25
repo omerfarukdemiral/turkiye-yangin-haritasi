@@ -3,8 +3,8 @@
 // Bu yüzden çizgi arazinin boyasıdır: dağın arkasından görünmez, kalınlığı her yakınlıkta aynıdır. Yalnız gösterimdir, skora girmez.
 import * as T from './three/three.module.js';
 
-/** Uzaklık rengi: yakın krem, uzak mor. Lejant da buradan çizilir. t = karekök(uzaklık / 2000 m) */
-export const UZAK_RENK = [[.95, .86, .62], [.93, .55, .55], [.80, .30, .70], [.52, .24, .92]];
+/** Riskli ormanda yola yaklaşık 1 km'den uzak yerin rengi. stil.css içindeki .uz aynı renktir. */
+const UZAK_RENK = [.52, .24, .92];
 const v3 = a => `vec3(${a.map(x => x.toFixed(3)).join(',')})`;
 const DUZ = `
 uniform highp mat4 uYPV;uniform vec2 uYB;uniform float uYTy;
@@ -18,8 +18,8 @@ vec3 yolCiz(vec3 c,vec2 r,mat2 J,float uzak,float kat,float gor){
   vec4 q=yolDuz(r);if(q.w<=0.)return c;vec2 t=(q.xy/q.w*.5+.5)*uYB-.5;if(t.x<0.||t.y<0.||t.x>uYB.x-2.||t.y>uYB.y-2.)return c;
   ivec2 b=ivec2(t);vec2 f=t-vec2(b);vec4 s[4];s[0]=texelFetch(uYolT,b,0);s[1]=texelFetch(uYolT,b+ivec2(1,0),0);s[2]=texelFetch(uYolT,b+ivec2(0,1),0);s[3]=texelFetch(uYolT,b+1,0);
   if(uYolA.y>0.){vec4 k=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);float pay=0.,d=0.;for(int i=0;i<4;i++){pay+=k[i]*floor(s[i].w)/15.;d+=k[i]*fract(s[i].w);}
-    float z=min(d*1.4142/.98,1.);vec3 a=${v3(UZAK_RENK[0])},e=${v3(UZAK_RENK[1])},g=${v3(UZAK_RENK[2])},h=${v3(UZAK_RENK[3])};
-    vec3 m=z<.5?mix(a,e,z*2.):z<.75?mix(e,g,(z-.5)*4.):mix(g,h,(z-.75)*4.);float L=dot(c,vec3(.25,.65,.10));c=mix(c,m*kat*(.42+1.05*L),smoothstep(.15,.7,pay)*mix(.50,.86,smoothstep(.1,.7,z))*uYolA.y*gor);}
+    float z=min(d*1.4142/.98,1.),L=dot(c,vec3(.25,.65,.10));                                                        // z = karekök(uzaklık / 2000 m): 1 km .707
+    c=mix(c,${v3(UZAK_RENK)}*kat*(.42+1.05*L),smoothstep(.15,.7,pay)*smoothstep(.66,.76,z)*.86*uYolA.y*gor);}
   if(uYolA.x<=0.)return c;float D=J[0].x*J[1].y-J[1].x*J[0].y;if(abs(D)<1e-14)return c;mat2 JI=mat2(J[1].y,-J[0].y,-J[1].x,J[0].x)/D;float px=sqrt(abs(D));
   float en=1e9,sn=0.;bool dolu=true;vec2 o=vec2(0.),v0=s[0].xy;float ayri=0.;
   for(int i=0;i<4;i++){if(s[i].z<.5){dolu=false;continue;}float m=length(JI*s[i].xy);if(m<en){en=m;sn=s[i].z;}ayri=max(ayri,length(JI*(s[i].xy-v0)));}
